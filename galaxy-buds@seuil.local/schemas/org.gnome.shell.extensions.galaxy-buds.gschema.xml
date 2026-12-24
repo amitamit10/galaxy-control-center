@@ -11,5 +11,10 @@
       <summary>Cycle Galaxy Buds4 Pro noise control</summary>
       <description>Optional keyboard shortcut to cycle available noise control modes when the Buds4 Pro are connected. Empty means unbound.</description>
     </key>
+    <key name="pictures-changed" type="s">
+      <default>''</default>
+      <summary>When the device pictures last changed</summary>
+      <description>Set by the settings window so the menu shows new pictures at once.</description>
+    </key>
   </schema>
 </schemalist>

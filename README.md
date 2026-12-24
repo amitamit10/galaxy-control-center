@@ -22,7 +22,7 @@ Each part works without the others.
 ## Install
 
 ```sh
-sudo apt install python3-gi python3-gi-cairo python3-dbus gir1.2-adw-1 gir1.2-gtk-4.0 pulseaudio-utils
+sudo apt install python3-gi python3-gi-cairo python3-dbus gir1.2-adw-1 gir1.2-gtk-4.0 gir1.2-soup-3.0 pulseaudio-utils
 git clone https://github.com/amitamit10/galaxy-control-center
 cd galaxy-control-center
 /usr/bin/python3 package.py --install
@@ -30,6 +30,8 @@ cd galaxy-control-center
 
 Log out and in, then turn on **Galaxy Control Center** in the Extensions app. To update, run `git pull`, install
 again, and log out and in. To remove it, use the Extensions app.
+
+For pictures of your devices, open **Buds settings → Device pictures** in the menu and press **Get pictures**.
 
 Setting up the phone is explained in [docs/PHONE.md](docs/PHONE.md).
 
@@ -95,9 +97,22 @@ Pages, cards, switches, battery levels and the chosen noise mode move when they 
 
 Every page has a back arrow, returns to the overview on close, supports keyboard navigation, and scrolls inside the menu on short screens (such as 720 px high).
 
-### Your own pictures
+### Pictures of your devices
 
-No product pictures are included, and none are drawn. To see your devices, put `buds.png` and `phone.png` in `~/.local/share/galaxy-buds-seuil/art/` and sign in again: the Buds page, connection pop-up and history window show the first, the phone page and the Galaxy Phone window the second. Next to `phone.png`, `phone-offline.png` and `phone-unpaired.png` replace the dimmed phone while it is not connected, and `phone-searching.png` moves while it is being looked for (24 frames of 184 × 92 in a 6 × 4 grid). Two more are optional: `buds-pair.png` is used on the Buds page instead of `buds.png`, and `phone-thumb.png` (52 × 68) replaces the icon on the **Ring** row. An optional `buds-open.png` plays the case opening once in the connection pop-up: 24 frames of 368 × 184 in a 6 × 4 grid (184 × 92 is enough on a screen without scaling, and uses a quarter of the memory), ending on the same view as `buds.png`. It is skipped when animations are turned off. Use transparent PNGs twice as wide as they are high. 300 × 150 looks best, because the panel does not smooth much larger pictures when shrinking them. Updates leave this folder alone, and nothing in it is part of the package.
+The extension comes without product pictures, because they belong to Samsung. There are two ways to add them:
+
+- **Get them from Samsung.** Open **Device pictures** (in Buds settings or Phone settings), choose your colours and press **Get pictures**. Your computer downloads them from Samsung's website, `images.samsung.com`, for your own use. Nothing is downloaded before you press the button, and a failed download changes nothing. Buds4 Pro: Black, White and Pink Gold. S26 Ultra: Sky Blue and Black. **Remove** deletes them again.
+- **Add your own.** Put transparent PNGs, twice as wide as they are high, in `~/.local/share/galaxy-buds-seuil/art/` and sign in again. 300 × 150 looks best. Downloaded pictures go first; yours are kept and come back after **Remove**.
+
+| File | Where it shows |
+|---|---|
+| `buds.png` | connection pop-up, battery history, Buds page |
+| `buds-pair.png` | the Buds page instead of `buds.png` |
+| `buds-open.png` | plays once when the Buds connect: 24 frames of 184 × 92 in a 6 × 4 grid, ending like `buds.png` |
+| `phone.png` | phone page, Galaxy Phone window |
+| `phone-thumb.png` | the **Ring** row, 52 × 68 |
+| `phone-offline.png`, `phone-unpaired.png` | the phone page while it is not connected |
+| `phone-searching.png` | moves while the phone is being looked for, a grid like `buds-open.png` |
 
 ### Buds settings
 
@@ -133,13 +148,13 @@ This is not a Samsung product. The panel style is inspired by Samsung's own Buds
 ## Licence and themes
 
 - **Licence:** [GPL-3.0-or-later](LICENSE). What it builds on is in [CREDITS.md](CREDITS.md).
-- **No product pictures:** Samsung's pictures are Samsung's, so none are included. You can [add your own](#your-own-pictures).
+- **No product pictures:** they belong to Samsung, so none are included. You can have them [downloaded or add your own](#pictures-of-your-devices).
 - **Nothing is collected:** no telemetry, and no accounts except the SmartThings sign-in you start yourself.
 - **Themes:** follows light and dark mode on GNOME Shell 46, adapts to GNOME's `accent-color` setting when available, and matches all eight Zorin OS accent themes (`ZorinBlue`, `ZorinBrown`, `ZorinGreen`, `ZorinGrey`, `ZorinOrange`, `ZorinPurple`, `ZorinRed`, `ZorinYellow`, Light and Dark). The connection pop-up follows the active theme too.
 
 ## How it fits together
 
-- `extension.js`, `center.js`, `view.js`, `phone_view.js`, `find_view.js`, `smartthings_view.js`, `state.js`, `widgets.js`, `motion.js`, and `connection.js` are the GNOME Shell 46 extension. Disabling the extension or ending the session stops the `bridge.py --shell` subprocess and releases the profile; locking the screen does not. If the controller crashes it is restarted after a growing delay, which resets once it has run for a minute.
+- `extension.js`, `center.js`, `view.js`, `phone_view.js`, `find_view.js`, `smartthings_view.js`, `state.js`, `widgets.js`, `motion.js`, and `connection.js` are the GNOME Shell 46 extension. `prefs.js`, `prefs_pictures.js` and `pictures.js` are its settings window, the only part that downloads pictures. Disabling the extension or ending the session stops the `bridge.py --shell` subprocess and releases the profile; locking the screen does not. If the controller crashes it is restarted after a growing delay, which resets once it has run for a minute.
 - `bridge.py` is the controller: audio outputs, `seuil.service`, `phone_center.py` ([PHONE.md](docs/PHONE.md)), `smartthings.py` ([SMARTTHINGS.md](docs/SMARTTHINGS.md)), `buds_target.py`, `bluetooth_link.py`, `buds4pro.py` (with `buds2.py` retained in the package), and `buds_features.py`.
 - `buds_history.py` is the GTK 4 history window; `buds_popup.py` is the connection card when the controller runs without the panel.
 

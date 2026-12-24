@@ -44,4 +44,17 @@ gsettings set org.gnome.desktop.interface enable-animations false; sleep .3
 mock popup
 note reduced "Boolean($E._card._opening)"
 middle still "$E._card._picture"
+# New pictures from the settings window show at once, with the same state and the same controller.
+sleep 4.2
+fetched=$HOME/.local/share/galaxy-buds-seuil/art/samsung-1; mkdir "$fetched"
+convert -size 300x150 xc:'#7700aa' "PNG32:$fetched/phone.png"
+evaljs "$E._settings.set_string('pictures-changed', '1')" > /dev/null; sleep .5
+hit "$B"; evaljs "$E._view.go('phone')" > /dev/null; sleep .5
+middle replaced "$E._view.phone.picture"
+note kept-state "$E._view.phone.battery.text === '82%' && Boolean($E._helper)"
+# One device's pictures are never mixed: no old offline picture beside a fetched phone.
+note not-mixed "$E._view.phone.art['phone-offline'] === null && $E._view.buds.picture.ownPicture"
+rm -r "$fetched"; evaljs "$E._settings.set_string('pictures-changed', '2')" > /dev/null; sleep .5
+hit "$B"; evaljs "$E._view.go('phone')" > /dev/null; sleep .5
+middle own-again "$E._view.phone.picture"
 step done

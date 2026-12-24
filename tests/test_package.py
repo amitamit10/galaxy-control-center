@@ -43,12 +43,13 @@ class Package(unittest.TestCase):
         self.assertIn("buds_history.py", names)
         self.assertIn("phone.py", names)
         # Galaxy Control Center: Shell modules, Buds4 Pro / target backends, phone/SmartThings backends and icons.
-        for name in ("LICENSE", "prefs.js", "schemas/org.gnome.shell.extensions.galaxy-buds.gschema.xml",
+        for name in ("LICENSE", "prefs.js", "prefs_pictures.js", "pictures.js",
+                     "schemas/org.gnome.shell.extensions.galaxy-buds.gschema.xml",
                      "schemas/gschemas.compiled", "center.js", "find_view.js", "phone_view.js",
                      "smartthings_view.js", "state.js", "widgets.js", "motion.js",
                      "view.js", "connection.js", "buds2.py", "buds4pro.py", "buds_target.py",
                      "buds_features.py", "buds_popup.py", "bluetooth_link.py",
-                     "phone_center.py", "phone_media.py", "phone_service.py", "smartthings.py",
+                     "phone_center.py", "device_art.py", "phone_media.py", "phone_service.py", "smartthings.py",
                      "icons/charging-symbolic.svg", "icons/find-symbolic.svg",
                      "icons/galaxy-phone-symbolic.svg", "icons/quick-share-symbolic.svg",
                      "icons/ring-symbolic.svg", "icons/smartthings-symbolic.svg",

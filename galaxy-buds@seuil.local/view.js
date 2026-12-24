@@ -283,6 +283,8 @@ export class BudsView {
         const history = box('buds-card', true);
         this._row(history, 'Battery history', 'battery-good-symbolic', 'blue',
             this._icon('go-next-symbolic', 16), () => launch('history'));
+        this._row(history, 'Device pictures', 'gallery', 'violet',
+            this._icon('go-next-symbolic', 16), () => launch('pictures'));
         this.preferences.add_child(history);
     }
 

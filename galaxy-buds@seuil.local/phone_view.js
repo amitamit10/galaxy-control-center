@@ -390,6 +390,10 @@ export class PhoneView {
             () => this.launch('phoneSetup'));
         more.x_expand = true;
         foot.add_child(more);
+        const pictures = button('Device pictures', label('Device pictures'), 'buds-footer',
+            () => this.launch('pictures'));
+        pictures.x_expand = true;
+        foot.add_child(pictures);
         this.settings.add_child(foot);
     }
 

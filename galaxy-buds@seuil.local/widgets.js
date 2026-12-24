@@ -76,11 +76,22 @@ export function bolt(dir, size) {
     return b;
 }
 
-// The PNG the user put under this name in ~/.local/share/galaxy-buds-seuil/art, or null.
+// The picture with this name, or null. Those the user had fetched (pictures.js) go before their
+// own in ~/.local/share/galaxy-buds-seuil/art; the two are never mixed for one device.
 export function artFile(name) {
-    const file = Gio.File.new_for_path(GLib.build_filenamev(
-        [GLib.get_user_data_dir(), 'galaxy-buds-seuil', 'art', `${name}.png`]));
-    return file.query_file_type(Gio.FileQueryInfoFlags.NONE, null) === Gio.FileType.REGULAR ? file : null;
+    const art = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_data_dir(), 'galaxy-buds-seuil', 'art']));
+    const regular = file => file.query_file_type(Gio.FileQueryInfoFlags.NONE, null) === Gio.FileType.REGULAR;
+    let folder = art;
+    try {
+        const fetched = [...art.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null)]
+            .map(info => info.get_name()).filter(n => /^samsung-\d+$/.test(n)).sort().at(-1);
+        if (fetched && regular(art.get_child(fetched).get_child(`${name.split('-')[0]}.png`)))
+            folder = art.get_child(fetched);
+    } catch {
+        // No such folder yet.
+    }
+    const file = folder.get_child(`${name}.png`);
+    return regular(file) ? file : null;
 }
 
 export function showArt(widget, file) {

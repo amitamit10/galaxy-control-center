@@ -915,8 +915,11 @@ def make_window_class():
             return page
 
         def _art(self, width=234, height=117):
-            own = Path(GLib.get_user_data_dir(), "galaxy-buds-seuil", "art", "buds.png")
-            if not own.is_file():
+            if str(HERE) not in sys.path:
+                sys.path.insert(0, str(HERE))
+            import device_art
+            own = device_art.picture("buds", GLib.get_user_data_dir())
+            if own is None:
                 return None
             try:
                 picture = Gtk.Picture.new_for_paintable(Gdk.Texture.new_from_filename(str(own)))

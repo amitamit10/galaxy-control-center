@@ -70,14 +70,16 @@ def _art_path():
     if callable(get_dir):
         data_dir = get_dir()
         if isinstance(data_dir, (str, os.PathLike)):
-            custom = Path(data_dir) / "galaxy-buds-seuil" / "art" / "buds.png"
-            if custom.is_file():
-                return custom
+            here = str(Path(__file__).resolve().parent)
+            if here not in sys.path:
+                sys.path.insert(0, here)
+            import device_art
+            return device_art.picture("buds", data_dir)
     return None
 
 
 def _load_art(GdkPixbuf, scale):
-    """The user's own picture, or None."""
+    """The user's picture, or None."""
     path = _art_path()
     try:
         return path and GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), 184 * scale, 92 * scale, True)

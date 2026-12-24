@@ -38,6 +38,10 @@ class ActionRow {
 }
 export default {PreferencesPage, PreferencesGroup, ActionRow};
 """,
+    "prefs_pictures.js": """
+export const picturesPage = () => ({pictures: true});
+export const stamp = () => '';
+""",
     "gdk_stub.js": """
 export default {KEY_Escape: 65307, KEY_BackSpace: 65288, KEY_Delete: 65535};
 """,
@@ -143,8 +147,8 @@ const win = {
     add(page) { this.pages.push(page); },
 };
 prefs.fillPreferencesWindow(win);
-assert(win.pages.length === 1, 'expected one prefs page');
-const rows = win.pages[0].groups[0].rows;
+assert(win.pages.length === 2 && win.pages[0].pictures, 'expected pictures, then shortcuts');
+const rows = win.pages[1].groups[0].rows;
 assert(rows.length === 2, 'expected two shortcut rows');
 
 const row = rows[0];

@@ -30,6 +30,16 @@ export default class GalaxyControlCenter extends Extension {
         this._retry = 0;
         this._failures = 0;
         this._card = new ConnectionCard(this.dir);
+        this._addPanel();
+        this._settings = this.getSettings();
+        this._settings.connectObject('changed::pictures-changed', () => this._showNewPictures(), this);
+        this._bindShortcuts();
+        this._sessionChanged = Main.sessionMode.connect('updated', () => this._syncSession());
+        this._syncSession();
+        this._start();
+    }
+
+    _addPanel() {
         this._button = new PanelMenu.Button(0.5, 'Galaxy Control Center');
         this._button.add_style_class_name('galaxy-button');
         this._view = new GalaxyCenter(this._button, this.dir,
@@ -42,11 +52,21 @@ export default class GalaxyControlCenter extends Extension {
                 this._view?.reset();
         });
         Main.panel.addToStatusArea(this.uuid, this._button, 0, 'right');
-        this._settings = this.getSettings();
-        this._bindShortcuts();
-        this._sessionChanged = Main.sessionMode.connect('updated', () => this._syncSession());
+    }
+
+    _removePanel() {
+        this._view?.destroy();
+        this._button?.destroy();
+        this._button = this._view = null;
+    }
+
+    // Pictures are read when the menu is built, so it is built again. The controller stays.
+    _showNewPictures() {
+        const {state} = this._view;
+        this._removePanel();
+        this._addPanel();
         this._syncSession();
-        this._start();
+        this._view.render(state);
     }
 
     _bindShortcuts() {
@@ -191,6 +211,8 @@ export default class GalaxyControlCenter extends Extension {
             Util.spawn([GLib.build_filenamev([GLib.get_home_dir(), '.local', 'bin', 'seuil-control'])]);
         else if (name === 'sound' || name === 'bluetooth')
             Util.spawn(['/usr/bin/gnome-control-center', name]);
+        else if (name === 'pictures')
+            this.openPreferences();
     }
 
     _failed(error) {
@@ -234,6 +256,7 @@ export default class GalaxyControlCenter extends Extension {
     disable() {
         for (const key of SHORTCUT_KEYS)
             Main.wm.removeKeybinding(key);
+        this._settings.disconnectObject(this);
         this._settings = null;
         if (this._sessionChanged)
             Main.sessionMode.disconnect(this._sessionChanged);
@@ -241,8 +264,6 @@ export default class GalaxyControlCenter extends Extension {
         this._stop();
         this._card?.hide();
         this._card = null;
-        this._view?.destroy();
-        this._button?.destroy();
-        this._button = this._view = null;
+        this._removePanel();
     }
 }

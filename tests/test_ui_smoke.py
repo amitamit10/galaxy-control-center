@@ -113,7 +113,8 @@ class UiSmoke(unittest.TestCase):
             self.assertEqual(seen, {
                 "phone": "0033CC", "buds": "CC3300", "offline": "009933", "searching": "993300",
                 "search-moves": "true", "search-stops": "false", "opening": "true", "popup": "CC3300", "after": "false",
-                "frame13": "3300CC", "reduced": "false", "still": "CC3300"})
+                "frame13": "3300CC", "reduced": "false", "still": "CC3300", "replaced": "7700AA",
+                "kept-state": "true", "not-mixed": "true", "own-again": "0033CC"})
 
     def test_motion_comes_to_rest(self):
         out = Path(os.environ.get("GALAXY_UI_OUT") or tempfile.mkdtemp(prefix="galaxy-ui-")) / "motion"

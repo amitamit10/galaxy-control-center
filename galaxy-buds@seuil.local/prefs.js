@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Extension preferences for optional global keyboard shortcuts. Unbound by default;
-// stores only keybinding strings, never device identifiers or account data.
+// The settings window: pictures of the devices, and optional global keyboard shortcuts, which
+// are unbound by default. Stores no device identifiers or account data.
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
 import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+
+import {picturesPage, stamp} from './prefs_pictures.js';
 
 const SHORTCUTS = [
     {
@@ -29,7 +31,9 @@ function formatBinding(accel) {
 export default class GalaxyPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
-        window.set_default_size(520, 320);
+        window.set_default_size(560, 460);
+        window.add(picturesPage(() => settings.set_string('pictures-changed', stamp()),
+            text => window.add_toast(new Adw.Toast({title: text, use_markup: false}))));
 
         const page = new Adw.PreferencesPage({
             title: 'Shortcuts',

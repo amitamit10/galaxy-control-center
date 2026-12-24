@@ -19,6 +19,7 @@ MODULE_DIR = Path(__file__).resolve().parent
 if str(MODULE_DIR) not in sys.path:
     sys.path.insert(0, str(MODULE_DIR))
 
+import device_art  # noqa: E402
 from phone_service import (  # noqa: E402
     DeviceSelection,
     DeviceSettings,
@@ -434,8 +435,8 @@ class PhoneWindow(Adw.ApplicationWindow):
     @staticmethod
     def _own_picture() -> Gtk.Picture | None:
         """The phone picture the user added for the top bar menu, if there is one."""
-        path = Path(GLib.get_user_data_dir(), "galaxy-buds-seuil", "art", "phone.png")
-        if not path.is_file():
+        path = device_art.picture("phone", GLib.get_user_data_dir())
+        if path is None:
             return None
         try:
             texture = Gdk.Texture.new_from_filename(str(path))
