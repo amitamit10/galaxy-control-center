@@ -45,6 +45,8 @@ evaljs "$E._view.buds.modes[1].emit('clicked', 1)" > /dev/null; sleep .12
 import -window root "$OUT/gliding.png"; sleep 1; note rest-mode "astray()"
 note mode "$E._view.buds.modes[1].checked || $E._view.buds.modes[1].has_style_pseudo_class('checked')"
 import -window root "$OUT/mode.png"
+evaljs "$E._view.buds.showEq(true)" > /dev/null; sleep .45; note rest-eq-open "astray()"
+evaljs "$E._view.buds.showEq(false)" > /dev/null; sleep .45; note rest-eq-closed "astray()"
 step alerts
 evaljs "$E._view.go('budsSettings'); $E._view.buds.testPopupRow.grab_key_focus()" > /dev/null; sleep 1
 hit "$E._view.buds.alertPresetRow"; sleep .6; note rest-alerts "astray()"; import -window root "$OUT/alert-levels.png"
@@ -88,5 +90,8 @@ xdo key Escape; sleep .4
 step off
 gsettings set org.gnome.desktop.interface enable-animations false; sleep .3
 hit "$B"; evaljs "$E._view.go('buds')" > /dev/null
-note instant "astray()"; note no-hover "Boolean($E._view.buds.picture.get_transition('translation-y'))"
+note instant "astray()"
+# The mark behind the chosen mode is in its new place at once, too.
+evaljs "$E._view.buds.modes[0].emit('clicked', 1)" > /dev/null; sleep .5; note rest-instant-mode "astray()"
+note no-hover "Boolean($E._view.buds.picture.get_transition('translation-y'))"; note no-panel-fade "Boolean($E._view.budsIcon.get_transition('opacity'))"
 step done

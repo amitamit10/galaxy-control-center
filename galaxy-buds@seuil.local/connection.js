@@ -5,7 +5,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {recount, showPercent} from './motion.js';
+import {animated, pop, pulse, recount, showPercent} from './motion.js';
 import {budsBatteryAccessible, budsBatteryState, budsModel} from './state.js';
 import {bolt, followTheme, picture} from './widgets.js';
 
@@ -30,12 +30,14 @@ export class ConnectionCard {
             return;
         const model = budsModel(state);
         const card = new St.BoxLayout({vertical: true, reactive: false, opacity: 0,
-            style_class: 'buds-popup', translation_y: 24});
+            style_class: 'buds-popup', translation_y: 26});
+        card.set_pivot_point(0.5, 1.0);
         followTheme(card, {fromScheme: true});
         this._card = card;
         const header = new St.BoxLayout({style_class: 'buds-popup-title', x_align: CENTER});
-        header.add_child(new St.Icon({icon_name: 'object-select-symbolic', icon_size: 15,
-            style_class: 'buds-popup-check', y_align: CENTER}));
+        this._check = new St.Icon({icon_name: 'object-select-symbolic', icon_size: 15,
+            style_class: 'buds-popup-check', y_align: CENTER});
+        header.add_child(this._check);
         this._titleLabel = new St.Label({text: model.full, y_align: CENTER});
         header.add_child(this._titleLabel);
         card.add_child(header);
@@ -62,16 +64,22 @@ export class ConnectionCard {
         card.add_child(this._battery);
         layout.addChrome(card, {affectsInputRegion: false, affectsStruts: false});
         this.update(state);
-        const mode = Clutter.AnimationMode.EASE_OUT_CUBIC;
-        card.ease({opacity: 255, translation_y: 0, duration: 260, mode});
-        Object.values(this._cells).filter(({cell}) => cell.visible).forEach(({cell}, i) => {
-            cell.translation_y = 16;
-            cell.ease({translation_y: 0, delay: 90 + i * 60, duration: 300, mode});
-        });
+        const mode = Clutter.AnimationMode.EASE_OUT_QUART;
+        if (animated()) {
+            card.set({opacity: 0, translation_y: 26, scale_x: 0.94, scale_y: 0.94});
+            card.ease({opacity: 255, translation_y: 0, scale_x: 1, scale_y: 1, duration: 280, mode});
+            pop(this._check, 0.55, 300);
+            Object.values(this._cells).filter(({cell}) => cell.visible).forEach(({cell}, i) => {
+                cell.set({opacity: 0, translation_y: 14});
+                cell.ease({opacity: 255, translation_y: 0, delay: 75 + i * 55, duration: 280, mode});
+            });
+        } else {
+            card.set({opacity: 255, translation_y: 0, scale_x: 1, scale_y: 1});
+        }
         recount(card);
         this._timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 4000, () => {
             this._timer = 0;
-            card.ease({opacity: 0, translation_y: 14, duration: 230,
+            card.ease({opacity: 0, translation_y: 14, scale_x: 0.96, scale_y: 0.96, duration: 220,
                 mode: Clutter.AnimationMode.EASE_IN_CUBIC,
                 onComplete: () => {
                     if (this._card === card)
@@ -155,6 +163,10 @@ export class ConnectionCard {
             cell.style_class = solo ? 'buds-popup-cell buds-popup-cell-single' : 'buds-popup-cell';
             showPercent(value, val);
             charge.visible = charging;
+            if (Boolean(charge._pulsing) !== charging) {
+                charge._pulsing = charging;
+                pulse(charge, charging);
+            }
             value.style_class = 'buds-popup-value' + (charging ? ' buds-charging'
                 : val !== null && val <= 15 ? ' buds-low' : '');
         };
@@ -184,7 +196,7 @@ export class ConnectionCard {
         if (this._card) {
             Main.layoutManager.removeChrome(this._card);
             this._card.destroy();
-            this._card = this._titleLabel = this._battery = this._cells = this._picture = null;
+            this._card = this._titleLabel = this._check = this._battery = this._cells = this._picture = null;
             this._lastSig = '';
         }
     }

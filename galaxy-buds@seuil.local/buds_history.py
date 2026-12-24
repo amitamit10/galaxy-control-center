@@ -881,7 +881,8 @@ def make_window_class():
             toolbar.add_top_bar(header)
             toolbar.add_top_bar(self.banner)
 
-            self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
+            self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE,
+                                   transition_duration=220)
             self.stack.add_named(self._loading_page(), "loading")
             self.stack.add_named(self._empty_page(), "empty")
             self.stack.add_named(self._content_page(), "content")

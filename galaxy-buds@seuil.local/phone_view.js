@@ -6,7 +6,7 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
-import {Meter, bars, dance, filmstrip, hover, pop, pulse, reveal, showPercent} from './motion.js';
+import {Meter, bars, dance, filmstrip, hover, pop, pulse, reveal, showPercent, turn} from './motion.js';
 import {RING, STATUS_TEXT, phoneBatteryText, webLink} from './state.js';
 import {CENTER, artFile, box, button, detail, deviceHeading, fileIcon, icon, label, pageHeading, picture, rescueFocus,
     row, selected, setSwitch, showArt, switchRow, usable, valueDetail, wrapped} from './widgets.js';
@@ -310,10 +310,15 @@ export class PhoneView {
             this.mediaNote.visible = !m.playing;
             this.mediaBars.visible = m.playing;
             this.mediaToggle.child.icon_name = `media-playback-${m.playing ? 'pause' : 'start'}-symbolic`;
+            if (this._lastPlaying !== undefined && this._lastPlaying !== m.playing && this._moving)
+                pop(this.mediaToggle.child, 0.78, 260);
+            this._lastPlaying = m.playing;
             this.mediaToggle.accessible_name = `${m.playing ? 'Pause' : 'Play'} on the phone`;
             usable(this.mediaToggle, m.toggle);
             usable(this.mediaNext, m.next);
             usable(this.mediaPrevious, m.previous);
+        } else {
+            this._lastPlaying = undefined;
         }
 
         const mounted = g.galleryMounted && g.canUnmount && !g.galleryBusy;
@@ -394,7 +399,7 @@ export class PhoneView {
         const choices = box('buds-presets', true);
         const show = on => {
             reveal(choices, on);
-            arrow.icon_name = on ? 'pan-up-symbolic' : 'pan-down-symbolic';
+            turn(arrow, on);
         };
         const r = row(this.dir, part.card, 'Laptop volume', 'call', 'mint', arrow, () => show(!choices.visible), value);
         const buttons = [];
@@ -418,7 +423,7 @@ export class PhoneView {
         part.card.add_child(choices);
         show(false);
         part.rows.push({key, r});
-        const picker = {r, key, context, value, choices, buttons, show};
+        const picker = {r, key, context, value, choices, buttons, arrow, show};
         this.pickers.push(picker);
         return picker;
     }
@@ -432,6 +437,11 @@ export class PhoneView {
             actor.remove_transition('translation-y');
             actor.set({opacity: 255, translation_y: 0});
         }
+        for (const picker of this.pickers) {
+            picker.arrow.remove_transition('rotation-angle-z');
+            picker.arrow.rotation_angle_z = 0;
+        }
+        this._lastPlaying = undefined;
         this._sending.clear();
     }
 

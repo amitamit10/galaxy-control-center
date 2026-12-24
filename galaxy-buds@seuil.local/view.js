@@ -8,7 +8,7 @@ import Gio from 'gi://Gio';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
-import {Gauge, Marked, hover, pulse, reveal, showPercent, toggle} from './motion.js';
+import {Gauge, Marked, hover, pop, pulse, reveal, showPercent, toggle, turn} from './motion.js';
 import {DEFAULT_BUDS_MODEL, budsBatteryAccessible, budsBatteryState, budsControlsState,
     noiseModeMeta, orderedNoise, sanitizeText} from './state.js';
 import {CENTER, bolt, box, button, detail, deviceHeading, icon, label, pageHeading, picture, row, selected, usable,
@@ -87,7 +87,8 @@ export class BudsView {
         this.modesBox = box('buds-modes');
         this.modes = [];
         this.modeMarker = new Marked(this.modesBox, new St.Widget({style_class: 'buds-mode-mark',
-            x_expand: true, y_expand: true, x_align: CENTER, y_align: Clutter.ActorAlign.START}));
+            x_expand: true, y_expand: true, x_align: CENTER, y_align: Clutter.ActorAlign.START}),
+        btn => pop(btn?.disc, 0.78, 280));
         this.noiseCard.add_child(this.modeMarker);
         this.ambient = box('buds-ambient', true);
         this.ambient.add_child(label('Ambient sound volume', 'buds-row-name'));
@@ -96,7 +97,8 @@ export class BudsView {
         this.ambientBtns = box('');
         this.ambientLevels = [];
         this.levelMarker = new Marked(this.ambientBtns, new St.Widget({style_class: 'buds-level-knob',
-            x_expand: true, y_expand: true, x_align: CENTER, y_align: CENTER}));
+            x_expand: true, y_expand: true, x_align: CENTER, y_align: CENTER}),
+        () => pop(this.levelMarker.mark.child, 0.84, 240));
         this.levelMarker.set({style_class: 'buds-levels', y_align: CENTER});
         const nudge = (name, glyph, by) => button(name, this._icon(glyph, 14), 'buds-nudge', () => {
             const next = this.ambientLevels[this._ambientAt() + by];
@@ -305,8 +307,9 @@ export class BudsView {
         const step = box('buds-step');
         const line = () => new St.Widget({style_class: 'buds-step-line', x_expand: true, y_align: CENTER});
         const before = line(), after = line();
+        const disc = new St.Bin({style_class: 'buds-disc', child: this._icon(meta.glyph, 20)});
         step.add_child(before);
-        step.add_child(new St.Bin({style_class: 'buds-disc', child: this._icon(meta.glyph, 20)}));
+        step.add_child(disc);
         step.add_child(after);
         content.add_child(step);
         const caption = wrapped(meta.label, 'buds-mode-label');
@@ -321,6 +324,7 @@ export class BudsView {
         b.y_align = Clutter.ActorAlign.FILL;
         b.accessible_role = Atk.Role.RADIO_BUTTON;
         b.noiseIndex = meta.index;
+        b.disc = disc;
         b.ends = [before, after];
         return b;
     }
@@ -445,13 +449,19 @@ export class BudsView {
             actor.remove_transition('translation-y');
             actor.set({opacity: 255, translation_y: 0});
         }
+        for (const arrow of [this.eqArrow, this.alertPresetArrow, ...this.pickers.map(p => p.arrow)]) {
+            if (!arrow)
+                continue;
+            arrow.remove_transition('rotation-angle-z');
+            arrow.rotation_angle_z = 0;
+        }
     }
 
     _showAlertPresets(show) {
         if (!this.alertPresetChoices)
             return;
         reveal(this.alertPresetChoices, show);
-        this.alertPresetArrow.icon_name = show ? 'pan-up-symbolic' : 'pan-down-symbolic';
+        turn(this.alertPresetArrow, show);
     }
 
     _syncQuiet() {
@@ -466,7 +476,7 @@ export class BudsView {
         this.choices.destroy_all_children();
         reveal(this.choices, Boolean(key));
         for (const p of this.pickers)
-            p.arrow.icon_name = key === p.key ? 'pan-up-symbolic' : 'pan-down-symbolic';
+            turn(p.arrow, key === p.key);
         if (!key)
             return;
         let line;
@@ -590,7 +600,7 @@ export class BudsView {
 
     showEq(show) {
         reveal(this.presets, show);
-        this.eqArrow.icon_name = show ? 'pan-up-symbolic' : 'pan-down-symbolic';
+        turn(this.eqArrow, show);
     }
 
     render(state, cachedControls = null, cachedBattery = null) {
@@ -719,6 +729,9 @@ export class BudsView {
         this.output.visible = connected;
         this.output.budsIcon.icon_name = state.output === 'buds'
             ? 'audio-headphones-symbolic' : 'audio-speakers-symbolic';
+        if (connected && this._lastOutput !== undefined && this._lastOutput !== state.output && this._moving)
+            pop(this.output.budsIcon, 0.76, 260);
+        this._lastOutput = connected ? state.output : undefined;
         const destination = state.output === 'buds' ? 'laptop speakers' : model.full;
         this.output.accessible_name = `Switch audio to ${destination}`;
         usable(this.output, !busy && (state.speaker || state.output !== 'buds'));

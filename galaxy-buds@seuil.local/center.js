@@ -11,7 +11,7 @@ import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/a
 
 import {DEFAULT_BUDS_MODEL, STATUS_TEXT, budsBatteryAccessible, budsBatteryState, budsControlsState,
     clipboardSummary, noiseModeMeta, orderedNoise, phoneState, smartState, smartStatusText} from './state.js';
-import {Marked, enter, pulse, reveal, settle, showPercent} from './motion.js';
+import {Marked, enter, fadeTo, pulse, reveal, settle, showPercent} from './motion.js';
 import {BudsView} from './view.js';
 import {FindView} from './find_view.js';
 import {PhoneView} from './phone_view.js';
@@ -94,7 +94,7 @@ export class GalaxyCenter {
 
     _renderPanel(g, target, state) {
         const connected = Boolean(state.connected);
-        this.budsIcon.opacity = connected ? 255 : 184;
+        fadeTo(this.budsIcon, connected ? 255 : 184, 240);
         this.panelPhone.visible = g.live;
         this.panelBattery.visible = g.battery !== null;
         this.panelBattery.text = g.battery !== null ? `${g.battery}%` : '';

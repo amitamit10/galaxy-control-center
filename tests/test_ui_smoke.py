@@ -126,14 +126,14 @@ class UiSmoke(unittest.TestCase):
                      "closed-flushed", "hidden-buds-flushed", "hidden-phone-flushed", "dancing", "still-dancing",
                      "sent", "sent-over", "ring-asks", "alert-level"):
             self.assertEqual(seen.pop(name), "true", name)
-        for name in ("still-when-closed", "no-hover"):
+        for name in ("still-when-closed", "no-hover", "no-panel-fade"):
             self.assertEqual(seen.pop(name), "false", name)
-        self.assertEqual(len(seen), 16)
+        self.assertEqual(len(seen), 19)
         self.assertEqual({k: v for k, v in seen.items() if v != '"none"'}, {})
         self.assertEqual(events, {"motion": [], "mode": [["noise", 2]],
                                   "alerts": [["lowAlertPreset", "early"]], "level": [], "ring": [["phoneRing", None]],
                                   "phone": [["phoneMediaToggle", None], ["phoneLink", "https://example.com/a?b=c"]],
-                                  "dirty": [], "off": [], "done": []})
+                                  "dirty": [], "off": [["noise", 0]], "done": []})
 
     def test_lock_screen_and_restarts(self):
         out = Path(os.environ.get("GALAXY_UI_OUT") or tempfile.mkdtemp(prefix="galaxy-ui-")) / "lock"

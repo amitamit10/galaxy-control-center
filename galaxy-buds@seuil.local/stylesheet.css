@@ -63,7 +63,7 @@
 /* The blue behind the chosen mode is .buds-mode-mark, which slides (motion.js). */
 .buds-mode:checked .buds-disc { color: white; background-color: transparent; }
 .buds-mode-mark { width: 36px; height: 36px; margin-top: 6px; border-radius: 18px; background-color: #3776eb; }
-.galaxy-toggle { width: 38px; height: 18px; padding: 3px; border-radius: 12px; background-color: rgba(131,142,166,0.5); transition-duration: 180ms; }
+.galaxy-toggle { width: 38px; height: 18px; padding: 3px; border-radius: 12px; background-color: rgba(131,142,166,0.5); transition-duration: 210ms; }
 .galaxy-toggle:checked { background-color: #3776eb; }
 .galaxy-toggle-knob { width: 18px; height: 18px; border-radius: 9px; background-color: white; }
 .galaxy-wave { width: 14px; height: 14px; border-radius: 8px; border: 1px solid #6ea3ff; }
@@ -217,8 +217,9 @@
 
 .galaxy-card:hover, .galaxy-segment:hover { background-color: rgba(135,148,177,0.23); }
 .galaxy-segment:checked:hover { background-color: rgba(255,255,255,0.1); }
-.buds-row, .buds-footer, .buds-preset, .buds-back, .buds-connect, .buds-secondary, .buds-level-bar, .buds-nudge,
-.galaxy-card, .galaxy-segment, .galaxy-scene { transition-duration: 140ms; }
+.buds-row, .buds-footer, .buds-preset, .buds-back, .buds-connect, .buds-secondary, .buds-mode, .buds-level,
+.buds-level-bar, .buds-nudge, .galaxy-card, .galaxy-segment, .galaxy-scene, .galaxy-smart-row,
+.galaxy-smart-search, .galaxy-smart-pin { transition-duration: 160ms; }
 .galaxy-card:focus, .galaxy-segment:focus { box-shadow: inset 0 0 0 2px #679cfe; }
 
 /* Find & SmartThings pages */

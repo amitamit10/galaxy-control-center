@@ -8,7 +8,9 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 const {CENTER, START} = Clutter.ActorAlign;
-const OUT = Clutter.AnimationMode.EASE_OUT_CUBIC;
+const OUT = Clutter.AnimationMode.EASE_OUT_QUART;
+const PRESS = Clutter.AnimationMode.EASE_OUT_CUBIC;
+const BACK = Clutter.AnimationMode.EASE_OUT_BACK;
 
 export function animated() {
     return St.Settings.get().enable_animations;
@@ -22,10 +24,10 @@ export function enter(page, dx = 0) {
     if (!animated())
         return;
     page.set({opacity: 0, translation_x: dx});
-    page.ease({opacity: 255, translation_x: 0, duration: 220, mode: OUT});
+    page.ease({opacity: 255, translation_x: 0, duration: 230, mode: OUT});
     page.get_children().filter(part => part.visible).forEach((part, i) => {
-        part.translation_y = 14;
-        part.ease({translation_y: 0, delay: Math.min(i, 8) * 28, duration: 280, mode: OUT});
+        part.translation_y = 10;
+        part.ease({translation_y: 0, delay: Math.min(i, 8) * 24, duration: 260, mode: OUT});
     });
     recount(page);
 }
@@ -33,9 +35,9 @@ export function enter(page, dx = 0) {
 // Puts a page back at rest, also when it left halfway through its entrance.
 export function settle(page) {
     for (const actor of [page, ...page.get_children()]) {
-        for (const property of ['translation-x', 'translation-y'])
+        for (const property of ['translation-x', 'translation-y', 'scale-x', 'scale-y', 'rotation-angle-z'])
             actor.remove_transition(property);
-        actor.set({translation_x: 0, translation_y: 0});
+        actor.set({translation_x: 0, translation_y: 0, scale_x: 1, scale_y: 1, rotation_angle_z: 0});
     }
     page.remove_transition('opacity');
     page.opacity = 255;
@@ -52,8 +54,9 @@ export function reveal(actor, show) {
     actor.set({opacity: 255, translation_y: 0});
     if (!fresh || !animated() || actor.get_parent()?.mapped === false)
         return;
-    actor.set({opacity: 0, translation_y: -8});
-    actor.ease({opacity: 255, translation_y: 0, duration: 200, mode: OUT});
+    actor.set({opacity: 0, translation_y: -10});
+    actor.ease({opacity: 255, duration: 190, mode: OUT});
+    actor.ease({translation_y: 0, duration: 240, mode: OUT});
 }
 
 // Slides a list or sub-section gently into place (used when paging items).
@@ -64,7 +67,36 @@ export function slide(actor, dx = 12) {
     if (!animated() || actor.mapped === false)
         return;
     actor.set({opacity: 0, translation_x: dx});
-    actor.ease({opacity: 255, translation_x: 0, duration: 180, mode: OUT});
+    actor.ease({opacity: 255, duration: 160, mode: OUT});
+    actor.ease({translation_x: 0, duration: 200, mode: OUT});
+}
+
+// Smoothly fades `actor` to `opacity` only when its target actually changes.
+export function fadeTo(actor, opacity, duration = 220) {
+    if (actor._targetOpacity === opacity)
+        return;
+    actor._targetOpacity = opacity;
+    actor.remove_transition('opacity');
+    if (!animated() || actor.mapped === false) {
+        actor.opacity = opacity;
+        return;
+    }
+    actor.ease({opacity, duration, mode: OUT});
+}
+
+// Rotates a dropdown chevron continuously by 180 degrees while resting at 0.
+export function turn(arrow, open) {
+    const next = open ? 'pan-up-symbolic' : 'pan-down-symbolic';
+    if (arrow.icon_name === next)
+        return;
+    arrow.icon_name = next;
+    arrow.remove_transition('rotation-angle-z');
+    arrow.rotation_angle_z = 0;
+    if (!animated() || arrow.mapped === false)
+        return;
+    arrow.set_pivot_point(0.5, 0.5);
+    arrow.rotation_angle_z = open ? -180 : 180;
+    arrow.ease({rotation_angle_z: 0, duration: 220, mode: OUT});
 }
 
 // ---- controls
@@ -73,8 +105,16 @@ export function slide(actor, dx = 12) {
 export function pressable(button) {
     button.set_pivot_point(0.5, 0.5);
     button.connect('notify::pressed', () => {
-        const scale = button.pressed ? 0.96 : 1;
-        button.ease({scale_x: scale, scale_y: scale, duration: button.pressed ? 80 : 180, mode: OUT});
+        button.remove_transition('scale-x');
+        button.remove_transition('scale-y');
+        if (!animated() || button.mapped === false) {
+            button.set({scale_x: 1, scale_y: 1});
+            return;
+        }
+        const scale = button.pressed ? 0.965 : 1;
+        button.ease({scale_x: scale, scale_y: scale,
+            duration: button.pressed ? 80 : 210,
+            mode: button.pressed ? PRESS : BACK});
     });
 }
 
@@ -85,13 +125,15 @@ export function toggle(on = false) {
     track.set_text_direction(Clutter.TextDirection.LTR);
     const knob = new St.Widget({style_class: 'galaxy-toggle-knob', x_expand: true, y_expand: true,
         x_align: START, y_align: CENTER});
+    knob.set_pivot_point(0.5, 0.5);
     track.add_child(knob);
     let state = false;
     const theme = St.ThemeContext.get_for_stage(global.stage);
     const travel = () => state ? 20 * theme.scale_factor : 0;
     theme.connectObject('notify::scale-factor', () => {
         knob.remove_transition('translation-x');
-        knob.translation_x = travel();
+        knob.remove_transition('scale-x');
+        knob.set({translation_x: travel(), scale_x: 1});
     }, track);
     Object.defineProperty(track, 'state', {
         get: () => state,
@@ -103,7 +145,15 @@ export function toggle(on = false) {
                 track.add_style_pseudo_class('checked');
             else
                 track.remove_style_pseudo_class('checked');
-            knob.ease({translation_x: travel(), duration: 200, mode: OUT});
+            knob.remove_transition('translation-x');
+            knob.remove_transition('scale-x');
+            if (!animated() || !track.mapped) {
+                knob.set({translation_x: travel(), scale_x: 1});
+                return;
+            }
+            knob.scale_x = 1.18;
+            knob.ease({scale_x: 1, duration: 190, mode: OUT});
+            knob.ease({translation_x: travel(), duration: 210, mode: OUT});
         },
     });
     track.state = on;
@@ -113,10 +163,11 @@ export function toggle(on = false) {
 // A shape that glides behind the chosen one of the buttons in `row`: add this in place of `row`.
 export const Marked = GObject.registerClass(class GalaxyMarked extends St.Widget {
     // `mark` is the shape itself, aligned inside the chosen button's area.
-    constructor(row, mark) {
+    constructor(row, mark, onMove = null) {
         super({layout_manager: new Clutter.BinLayout(), x_expand: true});
         this.row = row;
         this.mark = new St.Bin({visible: false, child: mark});
+        this._onMove = onMove;
         this.add_child(this.mark);
         this.add_child(row);
         row.bind_property('visible', this, 'visible', GObject.BindingFlags.SYNC_CREATE);
@@ -141,13 +192,15 @@ export const Marked = GObject.registerClass(class GalaxyMarked extends St.Widget
             return;
         this.target = button;
         this.mark.visible = Boolean(button);
-        const from = last && button && this.mark.mapped
+        const from = last && button && this.mark.mapped && animated()
             ? last.allocation.x1 + this.mark.translation_x - button.allocation.x1 : 0;
         this.mark.remove_transition('translation-x');
         this.mark.translation_x = from;
         this.queue_relayout();
-        if (from)
+        if (from) {
             this.mark.ease({translation_x: 0, duration: 280, mode: OUT});
+            this._onMove?.(button);
+        }
     }
 });
 
@@ -186,7 +239,7 @@ const Level = GObject.registerClass({
     _glide() {
         this.remove_transition('level');
         if (this.mapped && animated())
-            this.ease_property('level', this._target ?? 0, {duration: 700, mode: OUT});
+            this.ease_property('level', this._target ?? 0, {duration: 680, mode: OUT});
         else
             this.level = this._target ?? 0;
     }
@@ -335,14 +388,14 @@ export function filmstrip(sheet) {
 }
 
 // Lands with a small bounce.
-export function pop(actor) {
-    if (!animated())
+export function pop(actor, from = 0.72, duration = 320) {
+    if (!actor || !animated())
         return;
     actor.set_pivot_point(0.5, 0.5);
     actor.remove_transition('scale-x');
     actor.remove_transition('scale-y');
-    actor.set({scale_x: 0.7, scale_y: 0.7});
-    actor.ease({scale_x: 1, scale_y: 1, duration: 360, mode: Clutter.AnimationMode.EASE_OUT_BACK});
+    actor.set({scale_x: from, scale_y: from});
+    actor.ease({scale_x: 1, scale_y: 1, duration, mode: BACK});
 }
 
 // Fades softly in and out until stopped with pulse(actor, false).
@@ -409,7 +462,7 @@ export function ringer(badge) {
         waves.forEach((wave, i) => {
             wave.remove_all_transitions();
             wave.set({opacity: 255, scale_x: 0, scale_y: 0});  // unseen until its turn
-            wave.ease({opacity: 0, scale_x: 3.4, scale_y: 3.4, delay: i * 350, duration: 1050,
+            wave.ease({opacity: 0, scale_x: 3.2, scale_y: 3.2, delay: i * 350, duration: 1050,
                 repeatCount: 2, mode: OUT, onStopped: () => wave.set({opacity: 0, scale_x: 1, scale_y: 1})});
         });
         image.remove_all_transitions();
