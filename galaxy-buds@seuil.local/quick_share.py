@@ -91,8 +91,8 @@ def copied_picture() -> str:
 
 
 def is_hidden(path: str) -> bool:
-    """In or behind a hidden folder or file, where keys, passwords and settings are kept."""
-    return any(part.startswith(".") for name in (path, os.path.realpath(path)) for part in Path(name).parts)
+    """A hidden file or in a hidden folder, where keys, passwords and settings are kept."""
+    return any(part.startswith(".") for part in Path(path).parts)
 
 
 class QuickShare:
@@ -427,7 +427,10 @@ class QuickShare:
                 paths = local_files(value.get("uris"))
                 if paths is None:
                     self._error("Only files on this laptop can be sent, not folders.")
-                elif any(is_hidden(p) for p in paths if p != copied_picture() or os.path.islink(p)):
+                elif any(os.path.islink(p) if p == copied_picture() else os.path.realpath(p) != p for p in paths):
+                    # The menu showed the name and folder of the link, not of what it leads to.
+                    self._error("Links aren’t sent from the clipboard. Use Choose files.")
+                elif any(is_hidden(p) for p in paths if p != copied_picture()):
                     # Any program or web page can put file addresses on the clipboard.
                     self._error("Hidden files aren’t sent from the clipboard. Use Choose files.")
                 else:

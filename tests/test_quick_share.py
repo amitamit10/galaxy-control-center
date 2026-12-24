@@ -310,7 +310,12 @@ class QuickShareTests(unittest.TestCase):
         link = self.tmp / "holiday.jpg"
         link.symlink_to(key)
         good = self.file(self.tmp, "ok.txt")
-        for uris in ([key], [link], [good, key], [self.file(self.tmp, ".env")]):
+        # Links to files that are not hidden either: the question named the link, not the file.
+        (self.tmp / "photo.jpg").symlink_to(good)
+        (self.tmp / "Pictures").symlink_to(self.downloads)
+        self.file(self.downloads, "taxes.pdf")
+        links = [self.tmp / "photo.jpg", self.tmp / "Pictures/taxes.pdf", self.downloads / "../ok.txt"]
+        for uris in ([key], [link], [good, key], [self.file(self.tmp, ".env")], *([u] for u in links)):
             self.errors.clear()
             share.handle_action("sharePaths", {"to": "phone", "uris": [u.as_uri() for u in uris]})
             self.assertEqual((len(self.errors), self.phone.files), (1, []), uris)
