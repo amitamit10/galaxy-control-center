@@ -1,0 +1,782 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.buds-shell-item {
+    padding: 0;
+    margin: 0;
+    spacing: 0;
+    background-color: transparent;
+}
+.buds-root {
+    width: 322px;
+    spacing: 9px;
+    padding: 8px 12px 1px;
+    font-size: 13px;
+    font-weight: normal;
+}
+.buds-heading { padding: 1px 5px 0; spacing: 10px; }
+.buds-title-block { spacing: 2px; }
+.buds-title { font-size: 19px; font-weight: 700; }
+.buds-caption, .buds-hint, .buds-detail { font-size: 12px; font-weight: 400; }
+.buds-hint { padding: 2px 10px 6px; text-align: center; }
+.buds-detail { font-size: 11px; }
+.buds-connect, .buds-secondary {
+    background-color: #326cde;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 24px;
+    font-weight: 600;
+    text-align: center;
+}
+.buds-connect:checked { background-color: rgba(135,145,169,0.22); color: inherit; }
+.buds-connect:hover, .buds-secondary:hover { background-color: #568af0; color: white; }
+.galaxy-picture { width: 150px; height: 75px; background-size: contain; }
+.galaxy-thumb { width: 26px; height: 34px; }
+.galaxy-hero { width: 160px; height: 80px; margin-top: 3px; }
+.galaxy-strip { width: 160px; height: 80px; }
+.galaxy-strip-sheet { width: 960px; height: 320px; background-size: contain; }
+.galaxy-device { spacing: 1px; background-image: url("icons/glow.svg"); background-size: 298px 149px; background-position: 0 -10px; }
+.galaxy-accent { color: #1f57c8; }
+.galaxy-dark .galaxy-accent { color: #82b1ff; }
+.buds-battery { spacing: 22px; padding: 2px 0 4px; }
+.buds-cell { spacing: 1px; }
+.buds-cell-line { spacing: 5px; }
+.galaxy-gauge { width: 46px; height: 35px; -galaxy-level: #26b45c; -galaxy-track: rgba(131,142,166,0.32); }
+.galaxy-dark .galaxy-gauge { -galaxy-level: #26c863; }
+.galaxy-gauge.galaxy-gauge-low { -galaxy-level: #fa7758; }
+.galaxy-gauge-glyph { margin-top: 13px; }
+.buds-side { font-size: 11px; font-weight: 700; }
+.buds-percent { font-size: 12px; font-weight: 600; }
+.buds-low { color: #ba381c; }
+.galaxy-dark .buds-low { color: #fa8768; }
+.buds-card { background-color: rgba(130,140,164,0.12); border-radius: 22px; padding: 4px; }
+.buds-divider { height: 1px; margin: 0 12px 0 48px; background-color: rgba(130,140,164,0.22); }
+.buds-noise { spacing: 5px; padding: 8px 4px; }
+.buds-modes { spacing: 0; }
+.buds-mode { width: 76px; border-radius: 18px; padding: 6px 0; }
+.buds-mode-content { spacing: 5px; }
+.buds-mode-label { font-weight: 500; font-size: 11px; text-align: center; }
+.buds-mode:checked .buds-mode-label { font-weight: 700; color: #1f57c8; }
+.galaxy-dark .buds-mode:checked .buds-mode-label { color: #82b1ff; }
+.buds-step { spacing: 0; }
+.buds-step-line { height: 3px; background-color: rgba(131,142,166,0.21); }
+.buds-disc { padding: 8px; border-radius: 28px; background-color: rgba(131,142,166,0.21); }
+.buds-preset:checked { color: white; background-color: #3776eb; }
+/* The blue behind the chosen mode is .buds-mode-mark, which slides (motion.js). */
+.buds-mode:checked .buds-disc { color: white; background-color: transparent; }
+.buds-mode-mark { width: 36px; height: 36px; margin-top: 6px; border-radius: 18px; background-color: #3776eb; }
+.galaxy-toggle { width: 38px; height: 18px; padding: 3px; border-radius: 12px; background-color: rgba(131,142,166,0.5); transition-duration: 180ms; }
+.galaxy-toggle:checked { background-color: #3776eb; }
+.galaxy-toggle-knob { width: 18px; height: 18px; border-radius: 9px; background-color: white; }
+.galaxy-wave { width: 14px; height: 14px; border-radius: 8px; border: 1px solid #6ea3ff; }
+.buds-ambient { padding: 8px 10px 4px; spacing: 7px; margin: 0 4px; border-top: 1px solid rgba(130,140,164,0.22); }
+.buds-slider { spacing: 6px; }
+/* The ring on the chosen level is .buds-level-knob, which slides (motion.js). */
+.buds-levels { height: 20px; border-radius: 10px; background-color: rgba(131,142,166,0.32); }
+.buds-level { height: 20px; border-radius: 10px; }
+.buds-level-bar { width: 6px; height: 6px; border-radius: 3px; background-color: rgba(110,124,140,0.75); }
+.buds-level:checked .buds-level-bar { background-color: transparent; }
+.buds-level-knob { width: 16px; height: 16px; border-radius: 10px; border: 2px solid #3776eb; background-color: white; }
+.galaxy-dark .buds-level-knob { background-color: #1b1f23; }
+.buds-nudge { padding: 5px; border-radius: 14px; color: #1f57c8; }
+.galaxy-dark .buds-nudge { color: #82b1ff; }
+.buds-presets { padding: 2px 6px 6px; spacing: 5px; }
+.buds-preset-line { spacing: 5px; }
+.buds-preset { border-radius: 18px; padding: 6px 10px; font-size: 11px; font-weight: 500; background-color: rgba(130,140,164,0.17); }
+.buds-eq-preset { width: 76px; }
+.buds-row { padding: 9px 11px; border-radius: 18px; }
+.buds-row-inner { spacing: 11px; }
+.buds-description { spacing: 2px; }
+.buds-row-name { font-weight: 500; font-size: 13px; }
+.buds-badge { padding: 5px; border-radius: 16px; color: white; }
+.buds-blue { background-color: #3578d9; }
+.buds-mint { background-color: #168d80; }
+.buds-violet { background-color: #8a5cd9; }
+.buds-amber { background-color: #c87424; }
+.buds-green { background-color: #2b8f4e; }
+.buds-teal { background-color: #1b819b; }
+.buds-footer { font-size: 12px; padding: 8px 4px; border-radius: 12px; font-weight: 500; }
+.buds-back { padding: 7px; border-radius: 18px; background-color: rgba(122,147,195,0.17); }
+.buds-section { margin: 6px 12px 0; font-size: 12px; font-weight: 600; }
+.buds-gesture-hint { padding: 12px; font-size: 12px; }
+.buds-gesture-readonly { padding: 9px 11px; spacing: 3px; }
+.buds-choice { width: 122px; }
+.buds-mode:hover, .buds-row:hover, .buds-footer:hover, .buds-preset:hover,
+.buds-back:hover, .buds-level:hover, .buds-nudge:hover, .galaxy-scene:hover { background-color: rgba(135,148,177,0.23); }
+.buds-preset:checked:hover { background-color: #578bfa; }
+.buds-mode:focus, .buds-row:focus, .buds-footer:focus, .buds-preset:focus, .buds-secondary:focus, .buds-connect:focus,
+.buds-back:focus, .buds-level:focus, .buds-nudge:focus, .galaxy-scene:focus {
+    box-shadow: inset 0 0 0 2px #679cfe;
+}
+.buds-error { background-color: rgba(221,126,68,0.16); font-size: 12px; padding: 8px 12px; border-radius: 12px; }
+.buds-popup {
+    width: 318px;
+    border-radius: 32px;
+    padding: 21px 16px 19px;
+    color: #1b1f24;
+    background-gradient-direction: vertical;
+    background-gradient-start: #f8f9fc;
+    background-gradient-end: #eceff5;
+    border: 1px solid rgba(27,31,36,0.12);
+    box-shadow: 0 10px 32px 0 rgba(0,0,0,0.18);
+}
+.buds-popup.galaxy-dark {
+    color: #f5f7ff;
+    background-gradient-start: #303748;
+    background-gradient-end: #171b25;
+    border: 1px solid rgba(219,232,255,0.17);
+    box-shadow: 0 10px 32px 0 rgba(0,0,0,0.33);
+}
+.buds-popup-title { font-size: 19px; font-weight: 700; spacing: 8px; }
+.buds-popup-check { background-color: #2563c9; border-radius: 16px; padding: 4px; color: white; }
+.buds-popup-subtitle { color: #525a66; font-size: 12px; margin-top: 5px; }
+.buds-popup.galaxy-dark .buds-popup-subtitle { color: #c5cfdf; }
+.buds-popup-art { width: 184px; height: 92px; margin: 11px 0 4px; }
+.buds-popup-sheet { width: 1104px; height: 368px; }
+.buds-popup-battery { spacing: 8px; margin-top: 6px; }
+.buds-popup-cell {
+    background-color: rgba(27,31,36,0.06);
+    width: 94px;
+    border-radius: 18px;
+    padding: 9px 0;
+    spacing: 1px;
+}
+.buds-popup.galaxy-dark .buds-popup-cell { background-color: rgba(207,222,255,0.09); }
+.buds-popup-line { spacing: 4px; }
+.buds-popup-cell-single { width: 118px; }
+.buds-popup-value { font-size: 16px; font-weight: 700; }
+.buds-popup-key { color: #525a66; font-size: 11px; }
+.buds-popup.galaxy-dark .buds-popup-key { color: #c5cfdf; }
+.buds-charging { color: #157353; }
+.galaxy-dark .buds-charging { color: #67dfb0; }
+
+/* Galaxy Control Center: top bar */
+.galaxy-panel { spacing: 7px; }
+.galaxy-panel-phone { spacing: 3px; }
+.galaxy-panel-text { font-weight: 700; font-feature-settings: "tnum"; }
+.galaxy-panel-network { margin-left: 3px; font-size: 0.86em; }
+.galaxy-bolt { color: #157353; }
+.galaxy-dark .galaxy-bolt { color: #2fb388; }
+
+/* Pages */
+.galaxy-page { padding-bottom: 6px; }
+.galaxy-page-title { font-size: 17px; }
+
+/* Overview device cards */
+.galaxy-cards { spacing: 8px; }
+.galaxy-card {
+    border-radius: 22px;
+    padding: 10px 12px 9px;
+    background-color: rgba(130,140,164,0.12);
+}
+.galaxy-card-inner { spacing: 5px; }
+.galaxy-card-title { spacing: 6px; }
+.galaxy-card-name { font-size: 12px; font-weight: 600; }
+.galaxy-card-main { spacing: 4px; min-height: 31px; }
+.galaxy-big { font-size: 24px; font-weight: 700; font-feature-settings: "tnum"; }
+.galaxy-mid { font-size: 17px; font-weight: 700; font-feature-settings: "tnum"; }
+.galaxy-side { font-size: 11px; font-weight: 700; padding-top: 3px; }
+.galaxy-side-next { margin-left: 5px; }
+.galaxy-single-key { padding-top: 5px; opacity: 0.85; }
+.galaxy-card-foot { spacing: 5px; min-height: 16px; }
+.galaxy-card-value { font-size: 12px; font-weight: 600; }
+.galaxy-card-status { font-size: 12px; }
+
+/* Overview noise shortcut */
+.galaxy-segments {
+    spacing: 3px;
+    padding: 3px;
+    border-radius: 22px;
+    background-color: rgba(130,140,164,0.12);
+}
+.galaxy-segment { border-radius: 19px; padding: 7px 4px; font-size: 11px; font-weight: 500; }
+.galaxy-segment-inner { spacing: 6px; }
+.galaxy-segment:checked { background-color: transparent; color: white; font-weight: 700; }
+.galaxy-segment-mark { border-radius: 19px; background-color: #3776eb; }
+
+/* Clipboard confirmation */
+.galaxy-confirm { padding: 2px 10px 8px; spacing: 9px; }
+.galaxy-confirm-text { font-size: 12px; }
+.galaxy-confirm-actions { spacing: 8px; }
+.galaxy-confirm-button { padding: 7px 12px; text-align: center; border-radius: 24px; }
+.buds-footer.galaxy-confirm-button { background-color: rgba(130,140,164,0.17); }
+.buds-footer.galaxy-confirm-button:hover { background-color: rgba(135,148,177,0.26); }
+
+/* Phone page */
+.galaxy-power { padding: 8px 14px 10px; spacing: 6px; }
+.galaxy-power-line { spacing: 5px; }
+.galaxy-meter { height: 6px; border-radius: 3px; background-color: rgba(131,142,166,0.28); }
+.galaxy-meter-fill { border-radius: 3px; background-color: #26b45c; }
+.galaxy-meter-low .galaxy-meter-fill { background-color: #fa7758; }
+.galaxy-tiles { padding: 6px 4px; spacing: 2px; }
+.galaxy-tile-line { spacing: 0; }
+.galaxy-tile { width: 70px; }
+.galaxy-tile-disc { padding: 9px; }
+.galaxy-media { padding: 9px 11px; spacing: 9px; }
+.galaxy-media .buds-badge { width: 16px; height: 16px; }
+.galaxy-bars { spacing: 2px; }
+.galaxy-bar { width: 3px; height: 12px; border-radius: 1px; background-color: white; }
+
+.galaxy-card:hover, .galaxy-segment:hover { background-color: rgba(135,148,177,0.23); }
+.galaxy-segment:checked:hover { background-color: rgba(255,255,255,0.1); }
+.buds-row, .buds-footer, .buds-preset, .buds-back, .buds-connect, .buds-secondary, .buds-level-bar, .buds-nudge,
+.galaxy-card, .galaxy-segment, .galaxy-scene { transition-duration: 140ms; }
+.galaxy-card:focus, .galaxy-segment:focus { box-shadow: inset 0 0 0 2px #679cfe; }
+
+/* Find & SmartThings pages */
+.galaxy-info-card { padding: 11px 13px; spacing: 5px; }
+.galaxy-info-text { font-size: 12px; opacity: 0.86; }
+.galaxy-info-banner {
+    background-color: rgba(55,118,235,0.16);
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 12px;
+}
+.galaxy-smart-confirm { padding: 10px 12px; spacing: 8px; border: 1px solid rgba(103,156,254,0.38); }
+.galaxy-smart-section { spacing: 5px; }
+.galaxy-smart-header { padding: 2px 4px 0; spacing: 6px; }
+.galaxy-smart-title { margin: 0 4px 0 8px; }
+.galaxy-page-btn { padding: 4px 9px; font-size: 11px; }
+.galaxy-smart-list { padding: 4px; spacing: 2px; }
+.galaxy-smart-row { padding: 7px 9px; spacing: 8px; border-radius: 12px; }
+.galaxy-smart-label { font-size: 13px; font-weight: 500; }
+.galaxy-scenes { spacing: 8px; }
+.galaxy-scene-line { spacing: 8px; }
+.galaxy-scene-wrap {
+    spacing: 2px;
+    padding: 0 4px;
+    border-radius: 22px;
+    background-color: rgba(130,140,164,0.12);
+}
+.galaxy-scene { width: 96px; padding: 10px 6px; border-radius: 18px; background-color: transparent; }
+.galaxy-scene:hover { background-color: rgba(135,148,177,0.18); }
+.galaxy-scene-inner { spacing: 5px; }
+.galaxy-scene-disc { padding: 6px; border-radius: 14px; background-color: rgba(131,142,166,0.21); }
+.galaxy-smart-actions { spacing: 5px; }
+.galaxy-smart-btn { padding: 5px 10px; font-size: 11px; font-weight: 600; }
+.galaxy-smart-filter { spacing: 6px; padding: 0 2px; }
+.galaxy-smart-search {
+    padding: 6px 10px;
+    border-radius: 14px;
+    font-size: 12px;
+    background-color: rgba(130,140,164,0.12);
+}
+.galaxy-smart-pin { padding: 4px 5px; border-radius: 12px; }
+.galaxy-signout-section { padding-top: 4px; spacing: 6px; }
+.galaxy-smart-readonly { font-size: 11px; opacity: 0.72; padding: 4px 6px; }
+.galaxy-smart-empty { padding: 8px 10px; }
+
+/* ---- Zorin & GNOME accent themes (light & dark) ----
+ * Dark palettes match /usr/share/themes/Zorin*-Dark exactly (pastel fill, dark ink).
+ * Light palettes keep Zorin's hue family and tinted surfaces with >= 4.9:1 contrast.
+ */
+
+/* Blue */
+.galaxy-theme-blue .buds-connect,
+.galaxy-theme-blue .buds-secondary,
+.galaxy-theme-blue .buds-preset:checked,
+.galaxy-theme-blue .buds-mode-mark,
+.galaxy-theme-blue .galaxy-segment-mark,
+.galaxy-theme-blue .galaxy-toggle:checked,
+.buds-popup.galaxy-theme-blue .buds-popup-check { background-color: #2563c9; color: white; }
+.galaxy-theme-blue .buds-connect:hover,
+.galaxy-theme-blue .buds-secondary:hover,
+.galaxy-theme-blue .buds-preset:checked:hover { background-color: #1e52a8; color: white; }
+.galaxy-theme-blue .galaxy-accent,
+.galaxy-theme-blue .buds-mode:checked .buds-mode-label,
+.galaxy-theme-blue .buds-nudge { color: #1d4ea3; }
+.galaxy-theme-blue .galaxy-wave, .galaxy-theme-blue .buds-level-knob { border-color: #2563c9; }
+.galaxy-theme-blue .galaxy-info-banner { background-color: rgba(37,99,201,0.14); }
+.galaxy-theme-blue .galaxy-smart-confirm { border-color: rgba(37,99,201,0.38); }
+.galaxy-theme-blue .buds-mode:focus, .galaxy-theme-blue .buds-row:focus, .galaxy-theme-blue .buds-footer:focus,
+.galaxy-theme-blue .buds-preset:focus, .galaxy-theme-blue .buds-secondary:focus, .galaxy-theme-blue .buds-connect:focus,
+.galaxy-theme-blue .buds-back:focus, .galaxy-theme-blue .buds-level:focus, .galaxy-theme-blue .buds-nudge:focus,
+.galaxy-theme-blue .galaxy-scene:focus, .galaxy-theme-blue .galaxy-card:focus, .galaxy-theme-blue .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #2563c9;
+}
+.buds-popup.galaxy-theme-blue {
+    color: #161c1f; background-gradient-start: #eaf0f6; background-gradient-end: #dce6f0;
+    border-color: rgba(9,25,41,0.09);
+}
+.buds-popup.galaxy-theme-blue .buds-popup-subtitle,
+.buds-popup.galaxy-theme-blue .buds-popup-key { color: #475561; }
+.galaxy-dark.galaxy-theme-blue .buds-connect,
+.galaxy-dark.galaxy-theme-blue .buds-secondary,
+.galaxy-dark.galaxy-theme-blue .buds-preset:checked,
+.galaxy-dark.galaxy-theme-blue .buds-mode-mark,
+.galaxy-dark.galaxy-theme-blue .galaxy-segment-mark,
+.galaxy-dark.galaxy-theme-blue .galaxy-toggle:checked,
+.buds-popup.galaxy-dark.galaxy-theme-blue .buds-popup-check { background-color: #bde6fb; color: #161c1f; }
+.galaxy-dark.galaxy-theme-blue .buds-connect:hover,
+.galaxy-dark.galaxy-theme-blue .buds-secondary:hover,
+.galaxy-dark.galaxy-theme-blue .buds-preset:checked:hover { background-color: #d2eefc; color: #161c1f; }
+.galaxy-dark.galaxy-theme-blue .buds-mode:checked .buds-disc,
+.galaxy-dark.galaxy-theme-blue .galaxy-segment:checked { color: #161c1f; }
+.galaxy-dark.galaxy-theme-blue .galaxy-toggle:checked .galaxy-toggle-knob { background-color: #161c1f; }
+.galaxy-dark.galaxy-theme-blue .galaxy-accent,
+.galaxy-dark.galaxy-theme-blue .buds-mode:checked .buds-mode-label,
+.galaxy-dark.galaxy-theme-blue .buds-nudge { color: #89d4fa; }
+.galaxy-dark.galaxy-theme-blue .galaxy-wave, .galaxy-dark.galaxy-theme-blue .buds-level-knob { border-color: #bde6fb; }
+.galaxy-dark.galaxy-theme-blue .galaxy-info-banner { background-color: rgba(189,230,251,0.16); }
+.galaxy-dark.galaxy-theme-blue .galaxy-smart-confirm { border-color: rgba(189,230,251,0.42); }
+.galaxy-dark.galaxy-theme-blue .buds-mode:focus, .galaxy-dark.galaxy-theme-blue .buds-row:focus, .galaxy-dark.galaxy-theme-blue .buds-footer:focus,
+.galaxy-dark.galaxy-theme-blue .buds-preset:focus, .galaxy-dark.galaxy-theme-blue .buds-secondary:focus, .galaxy-dark.galaxy-theme-blue .buds-connect:focus,
+.galaxy-dark.galaxy-theme-blue .buds-back:focus, .galaxy-dark.galaxy-theme-blue .buds-level:focus, .galaxy-dark.galaxy-theme-blue .buds-nudge:focus,
+.galaxy-dark.galaxy-theme-blue .galaxy-scene:focus, .galaxy-dark.galaxy-theme-blue .galaxy-card:focus, .galaxy-dark.galaxy-theme-blue .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #bde6fb;
+}
+.buds-popup.galaxy-dark.galaxy-theme-blue {
+    color: #f0f7fa; background-gradient-start: #222b30; background-gradient-end: #1c2429;
+    border-color: rgba(136,166,181,0.18);
+}
+.buds-popup.galaxy-dark.galaxy-theme-blue .buds-popup-subtitle,
+.buds-popup.galaxy-dark.galaxy-theme-blue .buds-popup-key { color: #b8c9d2; }
+
+/* Brown */
+.galaxy-theme-brown .buds-connect,
+.galaxy-theme-brown .buds-secondary,
+.galaxy-theme-brown .buds-preset:checked,
+.galaxy-theme-brown .buds-mode-mark,
+.galaxy-theme-brown .galaxy-segment-mark,
+.galaxy-theme-brown .galaxy-toggle:checked,
+.buds-popup.galaxy-theme-brown .buds-popup-check { background-color: #7d4f38; color: white; }
+.galaxy-theme-brown .buds-connect:hover,
+.galaxy-theme-brown .buds-secondary:hover,
+.galaxy-theme-brown .buds-preset:checked:hover { background-color: #66402d; color: white; }
+.galaxy-theme-brown .galaxy-accent,
+.galaxy-theme-brown .buds-mode:checked .buds-mode-label,
+.galaxy-theme-brown .buds-nudge { color: #6f442f; }
+.galaxy-theme-brown .galaxy-wave, .galaxy-theme-brown .buds-level-knob { border-color: #7d4f38; }
+.galaxy-theme-brown .galaxy-info-banner { background-color: rgba(125,79,56,0.14); }
+.galaxy-theme-brown .galaxy-smart-confirm { border-color: rgba(125,79,56,0.38); }
+.galaxy-theme-brown .buds-mode:focus, .galaxy-theme-brown .buds-row:focus, .galaxy-theme-brown .buds-footer:focus,
+.galaxy-theme-brown .buds-preset:focus, .galaxy-theme-brown .buds-secondary:focus, .galaxy-theme-brown .buds-connect:focus,
+.galaxy-theme-brown .buds-back:focus, .galaxy-theme-brown .buds-level:focus, .galaxy-theme-brown .buds-nudge:focus,
+.galaxy-theme-brown .galaxy-scene:focus, .galaxy-theme-brown .galaxy-card:focus, .galaxy-theme-brown .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #7d4f38;
+}
+.buds-popup.galaxy-theme-brown {
+    color: #1b1817; background-gradient-start: #f1efed; background-gradient-end: #e6e1dd;
+    border-color: rgba(30,23,17,0.09);
+}
+.buds-popup.galaxy-theme-brown .buds-popup-subtitle,
+.buds-popup.galaxy-theme-brown .buds-popup-key { color: #534b46; }
+.galaxy-dark.galaxy-theme-brown .buds-connect,
+.galaxy-dark.galaxy-theme-brown .buds-secondary,
+.galaxy-dark.galaxy-theme-brown .buds-preset:checked,
+.galaxy-dark.galaxy-theme-brown .buds-mode-mark,
+.galaxy-dark.galaxy-theme-brown .galaxy-segment-mark,
+.galaxy-dark.galaxy-theme-brown .galaxy-toggle:checked,
+.buds-popup.galaxy-dark.galaxy-theme-brown .buds-popup-check { background-color: #e5d3ca; color: #1b1817; }
+.galaxy-dark.galaxy-theme-brown .buds-connect:hover,
+.galaxy-dark.galaxy-theme-brown .buds-secondary:hover,
+.galaxy-dark.galaxy-theme-brown .buds-preset:checked:hover { background-color: #efe2dc; color: #1b1817; }
+.galaxy-dark.galaxy-theme-brown .buds-mode:checked .buds-disc,
+.galaxy-dark.galaxy-theme-brown .galaxy-segment:checked { color: #1b1817; }
+.galaxy-dark.galaxy-theme-brown .galaxy-toggle:checked .galaxy-toggle-knob { background-color: #1b1817; }
+.galaxy-dark.galaxy-theme-brown .galaxy-accent,
+.galaxy-dark.galaxy-theme-brown .buds-mode:checked .buds-mode-label,
+.galaxy-dark.galaxy-theme-brown .buds-nudge { color: #d1b5a7; }
+.galaxy-dark.galaxy-theme-brown .galaxy-wave, .galaxy-dark.galaxy-theme-brown .buds-level-knob { border-color: #e5d3ca; }
+.galaxy-dark.galaxy-theme-brown .galaxy-info-banner { background-color: rgba(229,211,202,0.16); }
+.galaxy-dark.galaxy-theme-brown .galaxy-smart-confirm { border-color: rgba(229,211,202,0.42); }
+.galaxy-dark.galaxy-theme-brown .buds-mode:focus, .galaxy-dark.galaxy-theme-brown .buds-row:focus, .galaxy-dark.galaxy-theme-brown .buds-footer:focus,
+.galaxy-dark.galaxy-theme-brown .buds-preset:focus, .galaxy-dark.galaxy-theme-brown .buds-secondary:focus, .galaxy-dark.galaxy-theme-brown .buds-connect:focus,
+.galaxy-dark.galaxy-theme-brown .buds-back:focus, .galaxy-dark.galaxy-theme-brown .buds-level:focus, .galaxy-dark.galaxy-theme-brown .buds-nudge:focus,
+.galaxy-dark.galaxy-theme-brown .galaxy-scene:focus, .galaxy-dark.galaxy-theme-brown .galaxy-card:focus, .galaxy-dark.galaxy-theme-brown .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #e5d3ca;
+}
+.buds-popup.galaxy-dark.galaxy-theme-brown {
+    color: #f7f3f1; background-gradient-start: #292523; background-gradient-end: #211e1c;
+    border-color: rgba(165,152,145,0.18);
+}
+.buds-popup.galaxy-dark.galaxy-theme-brown .buds-popup-subtitle,
+.buds-popup.galaxy-dark.galaxy-theme-brown .buds-popup-key { color: #cdc2bc; }
+
+/* Green */
+.galaxy-theme-green .buds-connect,
+.galaxy-theme-green .buds-secondary,
+.galaxy-theme-green .buds-preset:checked,
+.galaxy-theme-green .buds-mode-mark,
+.galaxy-theme-green .galaxy-segment-mark,
+.galaxy-theme-green .galaxy-toggle:checked,
+.buds-popup.galaxy-theme-green .buds-popup-check { background-color: #167a57; color: white; }
+.galaxy-theme-green .buds-connect:hover,
+.galaxy-theme-green .buds-secondary:hover,
+.galaxy-theme-green .buds-preset:checked:hover { background-color: #116346; color: white; }
+.galaxy-theme-green .galaxy-accent,
+.galaxy-theme-green .buds-mode:checked .buds-mode-label,
+.galaxy-theme-green .buds-nudge { color: #136c4d; }
+.galaxy-theme-green .galaxy-wave, .galaxy-theme-green .buds-level-knob { border-color: #167a57; }
+.galaxy-theme-green .galaxy-info-banner { background-color: rgba(22,122,87,0.14); }
+.galaxy-theme-green .galaxy-smart-confirm { border-color: rgba(22,122,87,0.38); }
+.galaxy-theme-green .buds-mode:focus, .galaxy-theme-green .buds-row:focus, .galaxy-theme-green .buds-footer:focus,
+.galaxy-theme-green .buds-preset:focus, .galaxy-theme-green .buds-secondary:focus, .galaxy-theme-green .buds-connect:focus,
+.galaxy-theme-green .buds-back:focus, .galaxy-theme-green .buds-level:focus, .galaxy-theme-green .buds-nudge:focus,
+.galaxy-theme-green .galaxy-scene:focus, .galaxy-theme-green .galaxy-card:focus, .galaxy-theme-green .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #167a57;
+}
+.buds-popup.galaxy-theme-green {
+    color: #151c19; background-gradient-start: #ebf4f2; background-gradient-end: #dceae7;
+    border-color: rgba(12,35,30,0.09);
+}
+.buds-popup.galaxy-theme-green .buds-popup-subtitle,
+.buds-popup.galaxy-theme-green .buds-popup-key { color: #41554f; }
+.galaxy-dark.galaxy-theme-green .buds-connect,
+.galaxy-dark.galaxy-theme-green .buds-secondary,
+.galaxy-dark.galaxy-theme-green .buds-preset:checked,
+.galaxy-dark.galaxy-theme-green .buds-mode-mark,
+.galaxy-dark.galaxy-theme-green .galaxy-segment-mark,
+.galaxy-dark.galaxy-theme-green .galaxy-toggle:checked,
+.buds-popup.galaxy-dark.galaxy-theme-green .buds-popup-check { background-color: #bbf1dd; color: #151c19; }
+.galaxy-dark.galaxy-theme-green .buds-connect:hover,
+.galaxy-dark.galaxy-theme-green .buds-secondary:hover,
+.galaxy-dark.galaxy-theme-green .buds-preset:checked:hover { background-color: #d4f7ea; color: #151c19; }
+.galaxy-dark.galaxy-theme-green .buds-mode:checked .buds-disc,
+.galaxy-dark.galaxy-theme-green .galaxy-segment:checked { color: #151c19; }
+.galaxy-dark.galaxy-theme-green .galaxy-toggle:checked .galaxy-toggle-knob { background-color: #151c19; }
+.galaxy-dark.galaxy-theme-green .galaxy-accent,
+.galaxy-dark.galaxy-theme-green .buds-mode:checked .buds-mode-label,
+.galaxy-dark.galaxy-theme-green .buds-nudge { color: #82e4c0; }
+.galaxy-dark.galaxy-theme-green .galaxy-wave, .galaxy-dark.galaxy-theme-green .buds-level-knob { border-color: #bbf1dd; }
+.galaxy-dark.galaxy-theme-green .galaxy-info-banner { background-color: rgba(187,241,221,0.16); }
+.galaxy-dark.galaxy-theme-green .galaxy-smart-confirm { border-color: rgba(187,241,221,0.42); }
+.galaxy-dark.galaxy-theme-green .buds-mode:focus, .galaxy-dark.galaxy-theme-green .buds-row:focus, .galaxy-dark.galaxy-theme-green .buds-footer:focus,
+.galaxy-dark.galaxy-theme-green .buds-preset:focus, .galaxy-dark.galaxy-theme-green .buds-secondary:focus, .galaxy-dark.galaxy-theme-green .buds-connect:focus,
+.galaxy-dark.galaxy-theme-green .buds-back:focus, .galaxy-dark.galaxy-theme-green .buds-level:focus, .galaxy-dark.galaxy-theme-green .buds-nudge:focus,
+.galaxy-dark.galaxy-theme-green .galaxy-scene:focus, .galaxy-dark.galaxy-theme-green .galaxy-card:focus, .galaxy-dark.galaxy-theme-green .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #bbf1dd;
+}
+.buds-popup.galaxy-dark.galaxy-theme-green {
+    color: #eff8f5; background-gradient-start: #202b27; background-gradient-end: #1a2320;
+    border-color: rgba(135,174,159,0.18);
+}
+.buds-popup.galaxy-dark.galaxy-theme-green .buds-popup-subtitle,
+.buds-popup.galaxy-dark.galaxy-theme-green .buds-popup-key { color: #b7ccc4; }
+
+/* Grey */
+.galaxy-theme-grey .buds-connect,
+.galaxy-theme-grey .buds-secondary,
+.galaxy-theme-grey .buds-preset:checked,
+.galaxy-theme-grey .buds-mode-mark,
+.galaxy-theme-grey .galaxy-segment-mark,
+.galaxy-theme-grey .galaxy-toggle:checked,
+.buds-popup.galaxy-theme-grey .buds-popup-check { background-color: #4f5254; color: white; }
+.galaxy-theme-grey .buds-connect:hover,
+.galaxy-theme-grey .buds-secondary:hover,
+.galaxy-theme-grey .buds-preset:checked:hover { background-color: #3e4042; color: white; }
+.galaxy-theme-grey .galaxy-accent,
+.galaxy-theme-grey .buds-mode:checked .buds-mode-label,
+.galaxy-theme-grey .buds-nudge { color: #45484a; }
+.galaxy-theme-grey .galaxy-wave, .galaxy-theme-grey .buds-level-knob { border-color: #4f5254; }
+.galaxy-theme-grey .galaxy-info-banner { background-color: rgba(79,82,84,0.14); }
+.galaxy-theme-grey .galaxy-smart-confirm { border-color: rgba(79,82,84,0.38); }
+.galaxy-theme-grey .buds-mode:focus, .galaxy-theme-grey .buds-row:focus, .galaxy-theme-grey .buds-footer:focus,
+.galaxy-theme-grey .buds-preset:focus, .galaxy-theme-grey .buds-secondary:focus, .galaxy-theme-grey .buds-connect:focus,
+.galaxy-theme-grey .buds-back:focus, .galaxy-theme-grey .buds-level:focus, .galaxy-theme-grey .buds-nudge:focus,
+.galaxy-theme-grey .galaxy-scene:focus, .galaxy-theme-grey .galaxy-card:focus, .galaxy-theme-grey .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #4f5254;
+}
+.buds-popup.galaxy-theme-grey {
+    color: #1b1b1b; background-gradient-start: #eeeeee; background-gradient-end: #e2e2e2;
+    border-color: rgba(20,20,20,0.09);
+}
+.buds-popup.galaxy-theme-grey .buds-popup-subtitle,
+.buds-popup.galaxy-theme-grey .buds-popup-key { color: #505050; }
+.galaxy-dark.galaxy-theme-grey .buds-connect,
+.galaxy-dark.galaxy-theme-grey .buds-secondary,
+.galaxy-dark.galaxy-theme-grey .buds-preset:checked,
+.galaxy-dark.galaxy-theme-grey .buds-mode-mark,
+.galaxy-dark.galaxy-theme-grey .galaxy-segment-mark,
+.galaxy-dark.galaxy-theme-grey .galaxy-toggle:checked,
+.buds-popup.galaxy-dark.galaxy-theme-grey .buds-popup-check { background-color: #e8e8e8; color: #1b1b1b; }
+.galaxy-dark.galaxy-theme-grey .buds-connect:hover,
+.galaxy-dark.galaxy-theme-grey .buds-secondary:hover,
+.galaxy-dark.galaxy-theme-grey .buds-preset:checked:hover { background-color: #ffffff; color: #1b1b1b; }
+.galaxy-dark.galaxy-theme-grey .buds-mode:checked .buds-disc,
+.galaxy-dark.galaxy-theme-grey .galaxy-segment:checked { color: #1b1b1b; }
+.galaxy-dark.galaxy-theme-grey .galaxy-toggle:checked .galaxy-toggle-knob { background-color: #1b1b1b; }
+.galaxy-dark.galaxy-theme-grey .galaxy-accent,
+.galaxy-dark.galaxy-theme-grey .buds-mode:checked .buds-mode-label,
+.galaxy-dark.galaxy-theme-grey .buds-nudge { color: #d0d0d0; }
+.galaxy-dark.galaxy-theme-grey .galaxy-wave, .galaxy-dark.galaxy-theme-grey .buds-level-knob { border-color: #e8e8e8; }
+.galaxy-dark.galaxy-theme-grey .galaxy-info-banner { background-color: rgba(232,232,232,0.16); }
+.galaxy-dark.galaxy-theme-grey .galaxy-smart-confirm { border-color: rgba(232,232,232,0.42); }
+.galaxy-dark.galaxy-theme-grey .buds-mode:focus, .galaxy-dark.galaxy-theme-grey .buds-row:focus, .galaxy-dark.galaxy-theme-grey .buds-footer:focus,
+.galaxy-dark.galaxy-theme-grey .buds-preset:focus, .galaxy-dark.galaxy-theme-grey .buds-secondary:focus, .galaxy-dark.galaxy-theme-grey .buds-connect:focus,
+.galaxy-dark.galaxy-theme-grey .buds-back:focus, .galaxy-dark.galaxy-theme-grey .buds-level:focus, .galaxy-dark.galaxy-theme-grey .buds-nudge:focus,
+.galaxy-dark.galaxy-theme-grey .galaxy-scene:focus, .galaxy-dark.galaxy-theme-grey .galaxy-card:focus, .galaxy-dark.galaxy-theme-grey .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #e8e8e8;
+}
+.buds-popup.galaxy-dark.galaxy-theme-grey {
+    color: #f5f5f5; background-gradient-start: #2a2a2a; background-gradient-end: #222222;
+    border-color: rgba(184,184,184,0.18);
+}
+.buds-popup.galaxy-dark.galaxy-theme-grey .buds-popup-subtitle,
+.buds-popup.galaxy-dark.galaxy-theme-grey .buds-popup-key { color: #c8c8c8; }
+
+/* Orange */
+.galaxy-theme-orange .buds-connect,
+.galaxy-theme-orange .buds-secondary,
+.galaxy-theme-orange .buds-preset:checked,
+.galaxy-theme-orange .buds-mode-mark,
+.galaxy-theme-orange .galaxy-segment-mark,
+.galaxy-theme-orange .galaxy-toggle:checked,
+.buds-popup.galaxy-theme-orange .buds-popup-check { background-color: #b8471c; color: white; }
+.galaxy-theme-orange .buds-connect:hover,
+.galaxy-theme-orange .buds-secondary:hover,
+.galaxy-theme-orange .buds-preset:checked:hover { background-color: #9a3b17; color: white; }
+.galaxy-theme-orange .galaxy-accent,
+.galaxy-theme-orange .buds-mode:checked .buds-mode-label,
+.galaxy-theme-orange .buds-nudge { color: #a63f18; }
+.galaxy-theme-orange .galaxy-wave, .galaxy-theme-orange .buds-level-knob { border-color: #b8471c; }
+.galaxy-theme-orange .galaxy-info-banner { background-color: rgba(184,71,28,0.14); }
+.galaxy-theme-orange .galaxy-smart-confirm { border-color: rgba(184,71,28,0.38); }
+.galaxy-theme-orange .buds-mode:focus, .galaxy-theme-orange .buds-row:focus, .galaxy-theme-orange .buds-footer:focus,
+.galaxy-theme-orange .buds-preset:focus, .galaxy-theme-orange .buds-secondary:focus, .galaxy-theme-orange .buds-connect:focus,
+.galaxy-theme-orange .buds-back:focus, .galaxy-theme-orange .buds-level:focus, .galaxy-theme-orange .buds-nudge:focus,
+.galaxy-theme-orange .galaxy-scene:focus, .galaxy-theme-orange .galaxy-card:focus, .galaxy-theme-orange .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #b8471c;
+}
+.buds-popup.galaxy-theme-orange {
+    color: #1e1714; background-gradient-start: #f6f1ed; background-gradient-end: #ece2db;
+    border-color: rgba(42,29,18,0.09);
+}
+.buds-popup.galaxy-theme-orange .buds-popup-subtitle,
+.buds-popup.galaxy-theme-orange .buds-popup-key { color: #5c4a43; }
+.galaxy-dark.galaxy-theme-orange .buds-connect,
+.galaxy-dark.galaxy-theme-orange .buds-secondary,
+.galaxy-dark.galaxy-theme-orange .buds-preset:checked,
+.galaxy-dark.galaxy-theme-orange .buds-mode-mark,
+.galaxy-dark.galaxy-theme-orange .galaxy-segment-mark,
+.galaxy-dark.galaxy-theme-orange .galaxy-toggle:checked,
+.buds-popup.galaxy-dark.galaxy-theme-orange .buds-popup-check { background-color: #fcc8b4; color: #1e1714; }
+.galaxy-dark.galaxy-theme-orange .buds-connect:hover,
+.galaxy-dark.galaxy-theme-orange .buds-secondary:hover,
+.galaxy-dark.galaxy-theme-orange .buds-preset:checked:hover { background-color: #fedcd0; color: #1e1714; }
+.galaxy-dark.galaxy-theme-orange .buds-mode:checked .buds-disc,
+.galaxy-dark.galaxy-theme-orange .galaxy-segment:checked { color: #1e1714; }
+.galaxy-dark.galaxy-theme-orange .galaxy-toggle:checked .galaxy-toggle-knob { background-color: #1e1714; }
+.galaxy-dark.galaxy-theme-orange .galaxy-accent,
+.galaxy-dark.galaxy-theme-orange .buds-mode:checked .buds-mode-label,
+.galaxy-dark.galaxy-theme-orange .buds-nudge { color: #f8a586; }
+.galaxy-dark.galaxy-theme-orange .galaxy-wave, .galaxy-dark.galaxy-theme-orange .buds-level-knob { border-color: #fcc8b4; }
+.galaxy-dark.galaxy-theme-orange .galaxy-info-banner { background-color: rgba(252,200,180,0.16); }
+.galaxy-dark.galaxy-theme-orange .galaxy-smart-confirm { border-color: rgba(252,200,180,0.42); }
+.galaxy-dark.galaxy-theme-orange .buds-mode:focus, .galaxy-dark.galaxy-theme-orange .buds-row:focus, .galaxy-dark.galaxy-theme-orange .buds-footer:focus,
+.galaxy-dark.galaxy-theme-orange .buds-preset:focus, .galaxy-dark.galaxy-theme-orange .buds-secondary:focus, .galaxy-dark.galaxy-theme-orange .buds-connect:focus,
+.galaxy-dark.galaxy-theme-orange .buds-back:focus, .galaxy-dark.galaxy-theme-orange .buds-level:focus, .galaxy-dark.galaxy-theme-orange .buds-nudge:focus,
+.galaxy-dark.galaxy-theme-orange .galaxy-scene:focus, .galaxy-dark.galaxy-theme-orange .galaxy-card:focus, .galaxy-dark.galaxy-theme-orange .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #fcc8b4;
+}
+.buds-popup.galaxy-dark.galaxy-theme-orange {
+    color: #faf3f0; background-gradient-start: #2e231f; background-gradient-end: #251c19;
+    border-color: rgba(182,144,130,0.18);
+}
+.buds-popup.galaxy-dark.galaxy-theme-orange .buds-popup-subtitle,
+.buds-popup.galaxy-dark.galaxy-theme-orange .buds-popup-key { color: #d4bfb7; }
+
+/* Purple */
+.galaxy-theme-purple .buds-connect,
+.galaxy-theme-purple .buds-secondary,
+.galaxy-theme-purple .buds-preset:checked,
+.galaxy-theme-purple .buds-mode-mark,
+.galaxy-theme-purple .galaxy-segment-mark,
+.galaxy-theme-purple .galaxy-toggle:checked,
+.buds-popup.galaxy-theme-purple .buds-popup-check { background-color: #7243b8; color: white; }
+.galaxy-theme-purple .buds-connect:hover,
+.galaxy-theme-purple .buds-secondary:hover,
+.galaxy-theme-purple .buds-preset:checked:hover { background-color: #5d3699; color: white; }
+.galaxy-theme-purple .galaxy-accent,
+.galaxy-theme-purple .buds-mode:checked .buds-mode-label,
+.galaxy-theme-purple .buds-nudge { color: #653ba4; }
+.galaxy-theme-purple .galaxy-wave, .galaxy-theme-purple .buds-level-knob { border-color: #7243b8; }
+.galaxy-theme-purple .galaxy-info-banner { background-color: rgba(114,67,184,0.14); }
+.galaxy-theme-purple .galaxy-smart-confirm { border-color: rgba(114,67,184,0.38); }
+.galaxy-theme-purple .buds-mode:focus, .galaxy-theme-purple .buds-row:focus, .galaxy-theme-purple .buds-footer:focus,
+.galaxy-theme-purple .buds-preset:focus, .galaxy-theme-purple .buds-secondary:focus, .galaxy-theme-purple .buds-connect:focus,
+.galaxy-theme-purple .buds-back:focus, .galaxy-theme-purple .buds-level:focus, .galaxy-theme-purple .buds-nudge:focus,
+.galaxy-theme-purple .galaxy-scene:focus, .galaxy-theme-purple .galaxy-card:focus, .galaxy-theme-purple .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #7243b8;
+}
+.buds-popup.galaxy-theme-purple {
+    color: #1a171d; background-gradient-start: #f2eef5; background-gradient-end: #e6dfec;
+    border-color: rgba(31,21,38,0.09);
+}
+.buds-popup.galaxy-theme-purple .buds-popup-subtitle,
+.buds-popup.galaxy-theme-purple .buds-popup-key { color: #51475c; }
+.galaxy-dark.galaxy-theme-purple .buds-connect,
+.galaxy-dark.galaxy-theme-purple .buds-secondary,
+.galaxy-dark.galaxy-theme-purple .buds-preset:checked,
+.galaxy-dark.galaxy-theme-purple .buds-mode-mark,
+.galaxy-dark.galaxy-theme-purple .galaxy-segment-mark,
+.galaxy-dark.galaxy-theme-purple .galaxy-toggle:checked,
+.buds-popup.galaxy-dark.galaxy-theme-purple .buds-popup-check { background-color: #d8c4f1; color: #1a171d; }
+.galaxy-dark.galaxy-theme-purple .buds-connect:hover,
+.galaxy-dark.galaxy-theme-purple .buds-secondary:hover,
+.galaxy-dark.galaxy-theme-purple .buds-preset:checked:hover { background-color: #e6d8f7; color: #1a171d; }
+.galaxy-dark.galaxy-theme-purple .buds-mode:checked .buds-disc,
+.galaxy-dark.galaxy-theme-purple .galaxy-segment:checked { color: #1a171d; }
+.galaxy-dark.galaxy-theme-purple .galaxy-toggle:checked .galaxy-toggle-knob { background-color: #1a171d; }
+.galaxy-dark.galaxy-theme-purple .galaxy-accent,
+.galaxy-dark.galaxy-theme-purple .buds-mode:checked .buds-mode-label,
+.galaxy-dark.galaxy-theme-purple .buds-nudge { color: #bf9ee8; }
+.galaxy-dark.galaxy-theme-purple .galaxy-wave, .galaxy-dark.galaxy-theme-purple .buds-level-knob { border-color: #d8c4f1; }
+.galaxy-dark.galaxy-theme-purple .galaxy-info-banner { background-color: rgba(216,196,241,0.16); }
+.galaxy-dark.galaxy-theme-purple .galaxy-smart-confirm { border-color: rgba(216,196,241,0.42); }
+.galaxy-dark.galaxy-theme-purple .buds-mode:focus, .galaxy-dark.galaxy-theme-purple .buds-row:focus, .galaxy-dark.galaxy-theme-purple .buds-footer:focus,
+.galaxy-dark.galaxy-theme-purple .buds-preset:focus, .galaxy-dark.galaxy-theme-purple .buds-secondary:focus, .galaxy-dark.galaxy-theme-purple .buds-connect:focus,
+.galaxy-dark.galaxy-theme-purple .buds-back:focus, .galaxy-dark.galaxy-theme-purple .buds-level:focus, .galaxy-dark.galaxy-theme-purple .buds-nudge:focus,
+.galaxy-dark.galaxy-theme-purple .galaxy-scene:focus, .galaxy-dark.galaxy-theme-purple .galaxy-card:focus, .galaxy-dark.galaxy-theme-purple .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #d8c4f1;
+}
+.buds-popup.galaxy-dark.galaxy-theme-purple {
+    color: #f5f1fa; background-gradient-start: #28232d; background-gradient-end: #201c24;
+    border-color: rgba(156,141,173,0.18);
+}
+.buds-popup.galaxy-dark.galaxy-theme-purple .buds-popup-subtitle,
+.buds-popup.galaxy-dark.galaxy-theme-purple .buds-popup-key { color: #c8bdd4; }
+
+/* Red */
+.galaxy-theme-red .buds-connect,
+.galaxy-theme-red .buds-secondary,
+.galaxy-theme-red .buds-preset:checked,
+.galaxy-theme-red .buds-mode-mark,
+.galaxy-theme-red .galaxy-segment-mark,
+.galaxy-theme-red .galaxy-toggle:checked,
+.buds-popup.galaxy-theme-red .buds-popup-check { background-color: #bd2b2b; color: white; }
+.galaxy-theme-red .buds-connect:hover,
+.galaxy-theme-red .buds-secondary:hover,
+.galaxy-theme-red .buds-preset:checked:hover { background-color: #9d2323; color: white; }
+.galaxy-theme-red .galaxy-accent,
+.galaxy-theme-red .buds-mode:checked .buds-mode-label,
+.galaxy-theme-red .buds-nudge { color: #a82626; }
+.galaxy-theme-red .galaxy-wave, .galaxy-theme-red .buds-level-knob { border-color: #bd2b2b; }
+.galaxy-theme-red .galaxy-info-banner { background-color: rgba(189,43,43,0.14); }
+.galaxy-theme-red .galaxy-smart-confirm { border-color: rgba(189,43,43,0.38); }
+.galaxy-theme-red .buds-mode:focus, .galaxy-theme-red .buds-row:focus, .galaxy-theme-red .buds-footer:focus,
+.galaxy-theme-red .buds-preset:focus, .galaxy-theme-red .buds-secondary:focus, .galaxy-theme-red .buds-connect:focus,
+.galaxy-theme-red .buds-back:focus, .galaxy-theme-red .buds-level:focus, .galaxy-theme-red .buds-nudge:focus,
+.galaxy-theme-red .galaxy-scene:focus, .galaxy-theme-red .galaxy-card:focus, .galaxy-theme-red .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #bd2b2b;
+}
+.buds-popup.galaxy-theme-red {
+    color: #1e1414; background-gradient-start: #f6eeec; background-gradient-end: #ece0dd;
+    border-color: rgba(42,20,16,0.09);
+}
+.buds-popup.galaxy-theme-red .buds-popup-subtitle,
+.buds-popup.galaxy-theme-red .buds-popup-key { color: #5c4444; }
+.galaxy-dark.galaxy-theme-red .buds-connect,
+.galaxy-dark.galaxy-theme-red .buds-secondary,
+.galaxy-dark.galaxy-theme-red .buds-preset:checked,
+.galaxy-dark.galaxy-theme-red .buds-mode-mark,
+.galaxy-dark.galaxy-theme-red .galaxy-segment-mark,
+.galaxy-dark.galaxy-theme-red .galaxy-toggle:checked,
+.buds-popup.galaxy-dark.galaxy-theme-red .buds-popup-check { background-color: #fdb4b4; color: #1e1414; }
+.galaxy-dark.galaxy-theme-red .buds-connect:hover,
+.galaxy-dark.galaxy-theme-red .buds-secondary:hover,
+.galaxy-dark.galaxy-theme-red .buds-preset:checked:hover { background-color: #fecfcf; color: #1e1414; }
+.galaxy-dark.galaxy-theme-red .buds-mode:checked .buds-disc,
+.galaxy-dark.galaxy-theme-red .galaxy-segment:checked { color: #1e1414; }
+.galaxy-dark.galaxy-theme-red .galaxy-toggle:checked .galaxy-toggle-knob { background-color: #1e1414; }
+.galaxy-dark.galaxy-theme-red .galaxy-accent,
+.galaxy-dark.galaxy-theme-red .buds-mode:checked .buds-mode-label,
+.galaxy-dark.galaxy-theme-red .buds-nudge { color: #f88787; }
+.galaxy-dark.galaxy-theme-red .galaxy-wave, .galaxy-dark.galaxy-theme-red .buds-level-knob { border-color: #fdb4b4; }
+.galaxy-dark.galaxy-theme-red .galaxy-info-banner { background-color: rgba(253,180,180,0.16); }
+.galaxy-dark.galaxy-theme-red .galaxy-smart-confirm { border-color: rgba(253,180,180,0.42); }
+.galaxy-dark.galaxy-theme-red .buds-mode:focus, .galaxy-dark.galaxy-theme-red .buds-row:focus, .galaxy-dark.galaxy-theme-red .buds-footer:focus,
+.galaxy-dark.galaxy-theme-red .buds-preset:focus, .galaxy-dark.galaxy-theme-red .buds-secondary:focus, .galaxy-dark.galaxy-theme-red .buds-connect:focus,
+.galaxy-dark.galaxy-theme-red .buds-back:focus, .galaxy-dark.galaxy-theme-red .buds-level:focus, .galaxy-dark.galaxy-theme-red .buds-nudge:focus,
+.galaxy-dark.galaxy-theme-red .galaxy-scene:focus, .galaxy-dark.galaxy-theme-red .galaxy-card:focus, .galaxy-dark.galaxy-theme-red .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #fdb4b4;
+}
+.buds-popup.galaxy-dark.galaxy-theme-red {
+    color: #faf1f1; background-gradient-start: #2e1f1f; background-gradient-end: #251919;
+    border-color: rgba(182,130,130,0.18);
+}
+.buds-popup.galaxy-dark.galaxy-theme-red .buds-popup-subtitle,
+.buds-popup.galaxy-dark.galaxy-theme-red .buds-popup-key { color: #d4b7b7; }
+
+/* Yellow */
+.galaxy-theme-yellow .buds-connect,
+.galaxy-theme-yellow .buds-secondary,
+.galaxy-theme-yellow .buds-preset:checked,
+.galaxy-theme-yellow .buds-mode-mark,
+.galaxy-theme-yellow .galaxy-segment-mark,
+.galaxy-theme-yellow .galaxy-toggle:checked,
+.buds-popup.galaxy-theme-yellow .buds-popup-check { background-color: #856200; color: white; }
+.galaxy-theme-yellow .buds-connect:hover,
+.galaxy-theme-yellow .buds-secondary:hover,
+.galaxy-theme-yellow .buds-preset:checked:hover { background-color: #6b4f00; color: white; }
+.galaxy-theme-yellow .galaxy-accent,
+.galaxy-theme-yellow .buds-mode:checked .buds-mode-label,
+.galaxy-theme-yellow .buds-nudge { color: #765700; }
+.galaxy-theme-yellow .galaxy-wave, .galaxy-theme-yellow .buds-level-knob { border-color: #856200; }
+.galaxy-theme-yellow .galaxy-info-banner { background-color: rgba(133,98,0,0.14); }
+.galaxy-theme-yellow .galaxy-smart-confirm { border-color: rgba(133,98,0,0.38); }
+.galaxy-theme-yellow .buds-mode:focus, .galaxy-theme-yellow .buds-row:focus, .galaxy-theme-yellow .buds-footer:focus,
+.galaxy-theme-yellow .buds-preset:focus, .galaxy-theme-yellow .buds-secondary:focus, .galaxy-theme-yellow .buds-connect:focus,
+.galaxy-theme-yellow .buds-back:focus, .galaxy-theme-yellow .buds-level:focus, .galaxy-theme-yellow .buds-nudge:focus,
+.galaxy-theme-yellow .galaxy-scene:focus, .galaxy-theme-yellow .galaxy-card:focus, .galaxy-theme-yellow .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #856200;
+}
+.buds-popup.galaxy-theme-yellow {
+    color: #1d1a13; background-gradient-start: #f6f5ea; background-gradient-end: #ebe9d8;
+    border-color: rgba(42,39,10,0.09);
+}
+.buds-popup.galaxy-theme-yellow .buds-popup-subtitle,
+.buds-popup.galaxy-theme-yellow .buds-popup-key { color: #57523f; }
+.galaxy-dark.galaxy-theme-yellow .buds-connect,
+.galaxy-dark.galaxy-theme-yellow .buds-secondary,
+.galaxy-dark.galaxy-theme-yellow .buds-preset:checked,
+.galaxy-dark.galaxy-theme-yellow .buds-mode-mark,
+.galaxy-dark.galaxy-theme-yellow .galaxy-segment-mark,
+.galaxy-dark.galaxy-theme-yellow .galaxy-toggle:checked,
+.buds-popup.galaxy-dark.galaxy-theme-yellow .buds-popup-check { background-color: #fce8ad; color: #1d1a13; }
+.galaxy-dark.galaxy-theme-yellow .buds-connect:hover,
+.galaxy-dark.galaxy-theme-yellow .buds-secondary:hover,
+.galaxy-dark.galaxy-theme-yellow .buds-preset:checked:hover { background-color: #fdf1cb; color: #1d1a13; }
+.galaxy-dark.galaxy-theme-yellow .buds-mode:checked .buds-disc,
+.galaxy-dark.galaxy-theme-yellow .galaxy-segment:checked { color: #1d1a13; }
+.galaxy-dark.galaxy-theme-yellow .galaxy-toggle:checked .galaxy-toggle-knob { background-color: #1d1a13; }
+.galaxy-dark.galaxy-theme-yellow .galaxy-accent,
+.galaxy-dark.galaxy-theme-yellow .buds-mode:checked .buds-mode-label,
+.galaxy-dark.galaxy-theme-yellow .buds-nudge { color: #f7d472; }
+.galaxy-dark.galaxy-theme-yellow .galaxy-wave, .galaxy-dark.galaxy-theme-yellow .buds-level-knob { border-color: #fce8ad; }
+.galaxy-dark.galaxy-theme-yellow .galaxy-info-banner { background-color: rgba(252,232,173,0.16); }
+.galaxy-dark.galaxy-theme-yellow .galaxy-smart-confirm { border-color: rgba(252,232,173,0.42); }
+.galaxy-dark.galaxy-theme-yellow .buds-mode:focus, .galaxy-dark.galaxy-theme-yellow .buds-row:focus, .galaxy-dark.galaxy-theme-yellow .buds-footer:focus,
+.galaxy-dark.galaxy-theme-yellow .buds-preset:focus, .galaxy-dark.galaxy-theme-yellow .buds-secondary:focus, .galaxy-dark.galaxy-theme-yellow .buds-connect:focus,
+.galaxy-dark.galaxy-theme-yellow .buds-back:focus, .galaxy-dark.galaxy-theme-yellow .buds-level:focus, .galaxy-dark.galaxy-theme-yellow .buds-nudge:focus,
+.galaxy-dark.galaxy-theme-yellow .galaxy-scene:focus, .galaxy-dark.galaxy-theme-yellow .galaxy-card:focus, .galaxy-dark.galaxy-theme-yellow .galaxy-segment:focus {
+    box-shadow: inset 0 0 0 2px #fce8ad;
+}
+.buds-popup.galaxy-dark.galaxy-theme-yellow {
+    color: #faf7ee; background-gradient-start: #2c281d; background-gradient-end: #232017;
+    border-color: rgba(181,167,125,0.18);
+}
+.buds-popup.galaxy-dark.galaxy-theme-yellow .buds-popup-subtitle,
+.buds-popup.galaxy-dark.galaxy-theme-yellow .buds-popup-key { color: #d1cab3; }
+
+/* Keep Disconnect button neutral across all accent themes */
+.galaxy-theme-blue .buds-connect:checked, .galaxy-theme-brown .buds-connect:checked,
+.galaxy-theme-green .buds-connect:checked, .galaxy-theme-grey .buds-connect:checked,
+.galaxy-theme-orange .buds-connect:checked, .galaxy-theme-purple .buds-connect:checked,
+.galaxy-theme-red .buds-connect:checked, .galaxy-theme-yellow .buds-connect:checked,
+.galaxy-dark.galaxy-theme-blue .buds-connect:checked, .galaxy-dark.galaxy-theme-brown .buds-connect:checked,
+.galaxy-dark.galaxy-theme-green .buds-connect:checked, .galaxy-dark.galaxy-theme-grey .buds-connect:checked,
+.galaxy-dark.galaxy-theme-orange .buds-connect:checked, .galaxy-dark.galaxy-theme-purple .buds-connect:checked,
+.galaxy-dark.galaxy-theme-red .buds-connect:checked, .galaxy-dark.galaxy-theme-yellow .buds-connect:checked {
+    background-color: rgba(135,145,169,0.22);
+    color: inherit;
+}
+.galaxy-theme-blue .buds-connect:checked:hover, .galaxy-theme-brown .buds-connect:checked:hover,
+.galaxy-theme-green .buds-connect:checked:hover, .galaxy-theme-grey .buds-connect:checked:hover,
+.galaxy-theme-orange .buds-connect:checked:hover, .galaxy-theme-purple .buds-connect:checked:hover,
+.galaxy-theme-red .buds-connect:checked:hover, .galaxy-theme-yellow .buds-connect:checked:hover,
+.galaxy-dark.galaxy-theme-blue .buds-connect:checked:hover, .galaxy-dark.galaxy-theme-brown .buds-connect:checked:hover,
+.galaxy-dark.galaxy-theme-green .buds-connect:checked:hover, .galaxy-dark.galaxy-theme-grey .buds-connect:checked:hover,
+.galaxy-dark.galaxy-theme-orange .buds-connect:checked:hover, .galaxy-dark.galaxy-theme-purple .buds-connect:checked:hover,
+.galaxy-dark.galaxy-theme-red .buds-connect:checked:hover, .galaxy-dark.galaxy-theme-yellow .buds-connect:checked:hover {
+    background-color: rgba(135,148,177,0.32);
+    color: inherit;
+}

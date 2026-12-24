@@ -1,0 +1,15 @@
+{
+  "uuid": "galaxy-buds@seuil.local",
+  "name": "Galaxy Control Center",
+  "description": "Galaxy S26 Ultra status, Quick Share, clipboard sync, Samsung Find and SmartThings controls, plus Galaxy Buds4 Pro battery, noise, sound, pinch & swipe gestures and Auto Switch, in one top bar menu.",
+  "shell-version": [
+    "46"
+  ],
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.galaxy-buds",
+  "version": 6,
+  "url": "https://github.com/amitamit10/galaxy-control-center"
+}

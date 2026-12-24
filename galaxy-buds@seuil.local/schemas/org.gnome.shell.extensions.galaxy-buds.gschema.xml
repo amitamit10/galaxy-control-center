@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.galaxy-buds" path="/org/gnome/shell/extensions/galaxy-buds/">
+    <key name="toggle-menu-shortcut" type="as">
+      <default>[]</default>
+      <summary>Toggle Galaxy Control Center menu</summary>
+      <description>Optional keyboard shortcut to open or close the Galaxy Control Center top bar menu. Empty means unbound.</description>
+    </key>
+    <key name="cycle-noise-shortcut" type="as">
+      <default>[]</default>
+      <summary>Cycle Galaxy Buds4 Pro noise control</summary>
+      <description>Optional keyboard shortcut to cycle available noise control modes when the Buds4 Pro are connected. Empty means unbound.</description>
+    </key>
+  </schema>
+</schemalist>
