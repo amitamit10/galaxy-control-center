@@ -62,7 +62,7 @@ On the lock screen the button, menu and connection card are hidden and nothing c
 **Quick Share page**
 
 - **Send to S26 Ultra** hands files straight to the phone through Zorin Connect: nothing to pick or accept, up to 25 at a time. **Send to Nearby device** opens [Packet](https://flathub.org/apps/io.github.nozwock.Packet) with the files ready, so you only pick who gets them.
-- **Choose files**, **Latest screenshot**, **Latest download**, or **What you copied** (files or a picture). The last ones show the file's name first, and only that file is sent. Folders can't be sent.
+- **Choose files**, **Latest screenshot**, **Latest download**, or **What you copied** (files or a picture). The last ones show the names first, and only what was shown is sent; copied files are listed with their folder and ask once more, up to 12 at a time, and hidden files are refused. Folders can't be sent.
 - **Receive files** keeps Packet running without a window, so your phone finds this laptop. You still accept every file. It is off until you turn it on, stays on after signing in again, and follows Packet's own visibility switch.
 - Without Packet, sending to the phone still works and the page offers to install it.
 

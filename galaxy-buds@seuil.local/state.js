@@ -233,6 +233,21 @@ export function fileName(name, limit = 38) {
     return `${clean.slice(0, limit - 13).trimEnd()}…${end}`;
 }
 
+// The question before copied files are sent: every name, and the folder each is really in.
+export function askToSend(paths, home) {
+    const folder = path => {
+        const at = path.slice(0, path.lastIndexOf('/')) || '/';
+        const tidy = at === home || at.startsWith(`${home}/`) ? `~${at.slice(home.length)}` : at;
+        const short = sanitizeText(tidy, '/', 400);
+        return short.length > 36 ? `…${short.slice(-35)}` : short;
+    };
+    const names = paths.map(path => `• ${fileName(path.slice(path.lastIndexOf('/') + 1)) || '?'}`);
+    const folders = paths.map(folder);
+    const same = folders.every(f => f === folders[0]);
+    return `Send ${paths.length === 1 ? 'this file' : `these ${paths.length} files`}` +
+        `${same ? ` from ${folders[0]}` : ''}?\n${names.map((n, i) => same ? n : `${n} in ${folders[i]}`).join('\n')}`;
+}
+
 // What the clipboard holds, from its types alone: 'files', 'image' or ''.
 export function copiedKind(types) {
     const has = type => Array.isArray(types) && types.includes(type);

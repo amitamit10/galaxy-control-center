@@ -2,8 +2,8 @@
 // Run with: gjs -m tests/js/state_test.js. Prints "ok N" or throws.
 import {ACCENT_THEMES, DEFAULT_BUDS_MODEL, RING, SMART_STATUSES, STATUSES, STATUS_TEXT, accentTheme,
     budsBatteryAccessible, budsBatteryState, budsControlsState, budsModel, budsTargetState, clipboardSummary,
-    isDarkTheme, noiseModeMeta, paginate, parseHoldOptions, parseIndexedOptions, phoneBatteryText, phoneState, copiedKind, fileList, fileName, shareState,
-    sanitizeText, smartActionVerb, smartState, smartStatusText, webLink} from '../../galaxy-buds@seuil.local/state.js';
+    isDarkTheme, noiseModeMeta, paginate, parseHoldOptions, parseIndexedOptions, phoneBatteryText, phoneState,
+    askToSend, copiedKind, fileList, fileName, shareState, sanitizeText, smartActionVerb, smartState, smartStatusText, webLink} from '../../galaxy-buds@seuil.local/state.js';
 
 let checks = 0;
 function eq(actual, expected, what) {
@@ -395,5 +395,12 @@ eq([copiedKind(['text/plain', 'text/uri-list']), copiedKind(['image/png', 'text/
     copiedKind(null)], ['files', 'image', '', ''], 'copied kinds');
 eq(fileList('# comment\r\nfile:///a%20b\r\n\r\nfile:///c\n'), ['file:///a%20b', 'file:///c'], 'uri list');
 eq(fileList('file:///a\n'.repeat(500)).length, 101, 'long lists end where the helper refuses them');
+eq(askToSend(['/home/me/Documents/a.pdf'], '/home/me'), 'Send this file from ~/Documents?\n• a.pdf', 'one file');
+eq(askToSend(['/home/me/a', '/home/me/b\u202egnp.exe'], '/home/me'), 'Send these 2 files from ~?\n• a\n• b gnp.exe',
+    'one folder, no tricks');
+eq(askToSend(['/home/me/x/a', '/home/meow/b', '/c'], '/home/me'),
+    'Send these 3 files?\n• a in ~/x\n• b in /home/meow\n• c in /', 'every folder');
+eq(askToSend([`/home/me/${'deep/'.repeat(20)}keys/photo.jpg`], '/home/me').includes('deep/keys?'), true,
+    'the end of a long folder');
 
 print(`ok ${checks}`);

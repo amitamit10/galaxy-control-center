@@ -75,13 +75,24 @@ def local_files(uris: Any) -> list[str] | None:
         return None
     paths = []
     for uri in uris:
-        if not isinstance(uri, str) or not uri.startswith("file:///"):
+        # A plain ? or # would end the path here but not everywhere: names have them as %3F and %23.
+        if not isinstance(uri, str) or not uri.startswith("file:///") or not uri.isprintable() or set("?#") & set(uri):
             return None
         path = unquote(urlsplit(uri).path)
         if "\0" in path or not os.path.isfile(path):
             return None
         paths.append(path)
     return paths
+
+
+def copied_picture() -> str:
+    """Where the menu keeps a copied picture (share_view.js)."""
+    return os.path.join(GLib.get_user_cache_dir(), "galaxy-buds-seuil", "Copied picture.png")
+
+
+def is_hidden(path: str) -> bool:
+    """In or behind a hidden folder or file, where keys, passwords and settings are kept."""
+    return any(part.startswith(".") for name in (path, os.path.realpath(path)) for part in Path(name).parts)
 
 
 class QuickShare:
@@ -416,6 +427,9 @@ class QuickShare:
                 paths = local_files(value.get("uris"))
                 if paths is None:
                     self._error("Only files on this laptop can be sent, not folders.")
+                elif any(is_hidden(p) for p in paths if p != copied_picture() or os.path.islink(p)):
+                    # Any program or web page can put file addresses on the clipboard.
+                    self._error("Hidden files aren’t sent from the clipboard. Use Choose files.")
                 else:
                     self._send("copied", target, paths)
             else:

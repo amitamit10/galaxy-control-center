@@ -9,11 +9,11 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import {Marked, pop, pulse, reveal} from './motion.js';
-import {copiedKind, fileList, fileName} from './state.js';
+import {askToSend, copiedKind, fileList, fileName} from './state.js';
 import {CENTER, box, button, detail, icon, label, pageHeading, rescueFocus, row, selected, setSwitch, switchRow, usable,
     wrapped} from './widgets.js';
 
-const SENT_MS = 2500;
+const SENT_MS = 2500, MAX_COPIED = 12;  // as many as the question can name
 const CLIPBOARD = St.ClipboardType.CLIPBOARD;
 
 export class ShareView {
@@ -83,7 +83,56 @@ export class ShareView {
         add('screenshot', 'Latest screenshot', 'gallery', 'violet', '', () => this._latest('screenshot'));
         add('download', 'Latest download', 'folder-download-symbolic', 'mint', '', () => this._latest('download'));
         add('copied', 'What you copied', 'clipboard', 'amber', '', () => this._sendCopied());
+        this._buildConfirm();
         this.root.add_child(this.card);
+    }
+
+    // Any program or web page can put file addresses on the clipboard, so copied files are named
+    // first and only the list that was shown is sent.
+    _buildConfirm() {
+        this.confirmBox = box('galaxy-confirm', true);
+        this.confirmText = wrapped('', 'galaxy-confirm-text');
+        this.confirmBox.add_child(this.confirmText);
+        const actions = box('galaxy-confirm-actions');
+        this.confirmCancel = button('Cancel', label('Cancel'), 'buds-footer galaxy-confirm-button', () => {
+            this._ask(null);
+            this.rows.copied.grab_key_focus();
+        });
+        this.confirmSend = button('Send the copied files', label('Send'),
+            'buds-secondary galaxy-confirm-button', () => {
+                const uris = this._asked;
+                this._ask(null);
+                this.rows.copied.grab_key_focus();
+                this._act('copied', 'sharePaths', {uris});
+            });
+        for (const b of [this.confirmCancel, this.confirmSend]) {
+            b.x_expand = true;
+            actions.add_child(b);
+        }
+        this.confirmBox.add_child(actions);
+        this.confirmBox.visible = false;
+        this.card.add_child(this.confirmBox);
+    }
+
+    // `uris` as they came from the clipboard. Each becomes a path once, and both the question and
+    // the request are made from that path, so what is shown and what is sent cannot differ.
+    _askAbout(uris) {
+        const paths = uris.map(uri => Gio.File.new_for_uri(uri).get_path());
+        if (paths.length > MAX_COPIED || paths.some(path => !path)) {
+            this.rows.copied.note.text = paths.length > MAX_COPIED
+                ? `Up to ${MAX_COPIED} at a time. Use Choose files` : 'Only files on this laptop';
+            return;
+        }
+        this._ask(paths);
+    }
+
+    _ask(paths) {
+        this._asked = paths?.map(path => Gio.File.new_for_path(path).get_uri()) ?? null;
+        if (paths)
+            this.confirmText.text = askToSend(paths, GLib.get_home_dir());
+        reveal(this.confirmBox, Boolean(paths));
+        if (paths)
+            this.confirmCancel.grab_key_focus();
     }
 
     _buildReceive() {
@@ -107,6 +156,7 @@ export class ShareView {
     // ---- sending
 
     _choose(target) {
+        this._ask(null);
         this.target = target;
         this._renderSend();
     }
@@ -146,10 +196,13 @@ export class ShareView {
         clipboard.get_content(CLIPBOARD, kind === 'files' ? 'text/uri-list' : 'image/png', (_clipboard, bytes) => {
             if (!this.root.mapped || !bytes?.get_size())
                 return;
-            if (kind === 'files')
-                this._act('copied', 'sharePaths', {uris: fileList(new TextDecoder().decode(bytes.get_data()))});
-            else
+            if (kind === 'image') {
                 this._savePicture(bytes);
+                return;
+            }
+            const uris = fileList(new TextDecoder().decode(bytes.get_data()));
+            if (uris.length)
+                this._askAbout(uris);
         });
     }
 
@@ -200,6 +253,7 @@ export class ShareView {
 
     collapse() {
         this._waiting = '';
+        this._ask(null);
         this._clearTimer();
         this.move(false);
     }

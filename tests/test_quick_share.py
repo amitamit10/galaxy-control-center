@@ -257,12 +257,12 @@ class QuickShareTests(unittest.TestCase):
 
     def test_nearby_files_are_granted_first(self):
         share, packet, documents = self.make(), self.peer(Packet), self.peer(Documents)
-        one, two = self.file(self.tmp, "a b.txt"), self.file(self.downloads, "ü.pdf")
+        one, two = self.file(self.tmp, "a b?#.txt"), self.file(self.downloads, "ü.pdf")
         share.handle_action("sharePaths", {"to": "nearby", "uris": [one.as_uri(), two.as_uri()]})
         self.until(lambda: packet.sent, "sent")
         self.assertEqual(documents.grants, [([str(one), str(two)], 1, qs.APP, ["read"])])
         inside = f"/run/user/{os.getuid()}/doc"
-        self.assertEqual(packet.sent, [("send-files", [[f"{inside}/d0/a b.txt", f"{inside}/d1/ü.pdf"]], {})])
+        self.assertEqual(packet.sent, [("send-files", [[f"{inside}/d0/a b?#.txt", f"{inside}/d1/ü.pdf"]], {})])
         self.until(lambda: share.state["sent"] == "copied:1", "confirmed")
         self.assertEqual((self.phone.files, self.errors), ([], []))
 
@@ -303,13 +303,37 @@ class QuickShareTests(unittest.TestCase):
             self.until(lambda: len(chooser.asked) > asked and not share._choosing, "answered")
             self.assertEqual((len(self.phone.files), len(self.errors)), (1, errors), answer)
 
+    def test_copied_hidden_files_stay_here(self):
+        share = self.make()
+        (self.tmp / ".ssh").mkdir()
+        key = self.file(self.tmp / ".ssh", "id_rsa")
+        link = self.tmp / "holiday.jpg"
+        link.symlink_to(key)
+        good = self.file(self.tmp, "ok.txt")
+        for uris in ([key], [link], [good, key], [self.file(self.tmp, ".env")]):
+            self.errors.clear()
+            share.handle_action("sharePaths", {"to": "phone", "uris": [u.as_uri() for u in uris]})
+            self.assertEqual((len(self.errors), self.phone.files), (1, []), uris)
+        # The one hidden place it does send from: the menu's own copy of a copied picture.
+        cache = self.tmp / ".cache"
+        with mock.patch.object(GLib, "get_user_cache_dir", lambda: str(cache)):
+            picture = Path(qs.copied_picture())
+            picture.parent.mkdir(parents=True)
+            picture.symlink_to(key)
+            share.handle_action("sharePaths", {"to": "phone", "uris": [picture.as_uri()]})
+            self.assertEqual(self.phone.files, [])
+            picture.unlink()
+            picture.write_text("x")
+            share.handle_action("sharePaths", {"to": "phone", "uris": [picture.as_uri()]})
+            self.assertEqual(self.phone.files, [[str(picture)]])
+
     def test_refuses_what_it_cannot_do(self):
         share = self.make()
         good = self.file(self.tmp, "x.txt").as_uri()
         self.assertFalse(share.handle_action("phoneRing"))
         bad = [("sharePaths", {"to": "phone", "uris": u}) for u in (
             None, [], good, [self.tmp.as_uri()], ["file:///no/such"], ["http://a/b"], [good, 3], [good] * 101,
-            ["file:///tmp/%00"])]
+            ["file:///tmp/%00"], [good + "?/cute.png"], [good + "#/cute.png"], [good + "\n"])]
         bad += [("sharePaths", {"to": "moon", "uris": [good]}), ("shareChoose", None), ("shareReceive", 1),
                 ("shareLatest", {"to": "phone", "what": "passwords", "name": "x"}),
                 ("sharePaths", {"to": "phone", "uris": [good] * (qs.MAX_PHONE + 1)})]

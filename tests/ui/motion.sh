@@ -84,6 +84,14 @@ evaljs "(() => { const s = imports.gi.St; s.Clipboard.get_default().set_content(
 evaljs "$E._view.share.look()" > /dev/null; sleep .3
 note copied-files "$E._view.share.rows.copied.reactive && $E._view.share.rows.copied.note.text === 'Copied files'"
 evaljs "$E._view.share.rows.copied.emit('clicked', 1)" > /dev/null; sleep .8
+note copied-asked "$E._view.share.confirmBox.visible && $E._view.share.confirmCancel.has_key_focus() && $E._view.share.confirmText.text.includes('from /tmp') && $E._view.share.confirmText.text.includes('a b.txt') && $E._view.share.confirmText.text.includes('c.png')"
+import -window root "$OUT/copied-asked.png"
+# A decoy after the real name is not shown, because what is sent is what is shown. Long lists are refused.
+note copied-honest "(() => { const v = $E._view.share; const sent = []; const real = v.send; v.send = (a, x) => sent.push(x); v._askAbout(['file:///tmp/secret?x/cute.png']); const shown = v.confirmText.text; v.confirmSend.emit('clicked', 1); v._askAbout(Array(13).fill('file:///tmp/a')); const many = v.confirmBox.visible; v.send = real; v._waiting = ''; return shown.includes('secret') && !shown.includes('cute') && sent[0].uris[0] === 'file:///tmp/secret' && !many; })()"
+evaljs "$E._view.share._askAbout(['file:///tmp/a%20b.txt', 'file:///tmp/c.png'])" > /dev/null
+# The clipboard changes while the question is open: what was shown is what goes out.
+evaljs "(() => { const s = imports.gi.St; s.Clipboard.get_default().set_content(s.ClipboardType.CLIPBOARD, 'text/uri-list', new imports.gi.GLib.Bytes(new TextEncoder().encode('file:///tmp/other'))); })()" > /dev/null; sleep .2
+evaljs "$E._view.share.confirmSend.emit('clicked', 1)" > /dev/null; sleep .8
 note copied-sent "$E._view.share.rows.copied.note.text === 'On its way to your phone'"
 hit "$E._view.share.targets[1]"; sleep .6; note rest-target "astray()"
 xdo key Escape; sleep .5

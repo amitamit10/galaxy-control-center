@@ -131,7 +131,8 @@ class UiSmoke(unittest.TestCase):
         for name in ("moving-on-open", "hovering", "clicked-away", "mode",
                      "closed-flushed", "hidden-buds-flushed", "hidden-phone-flushed", "dancing", "still-dancing",
                      "sent", "sent-over", "ring-asks", "alert-level",
-                     "nothing-copied", "copied-files", "copied-sent"):
+                     "nothing-copied", "copied-files", "copied-asked",
+                     "copied-honest", "copied-sent"):
             self.assertEqual(seen.pop(name), "true", name)
         for name in ("still-when-closed", "no-hover", "no-panel-fade"):
             self.assertEqual(seen.pop(name), "false", name)
