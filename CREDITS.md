@@ -5,6 +5,8 @@ This project stands on what others found out about the Galaxy Buds. Details are 
 
 - **[GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient)** by Tim Schneeberger and
   contributors (GPL-3.0): how the Buds talk, and what the Buds4 Pro changed.
+- **[Packet](https://github.com/nozwock/packet)** by nozwock (GPL-3.0): the app that does the Quick Share part. It is not
+  included; the extension only talks to it.
 - **[omarchy-buds](https://github.com/hmarquez-solutions/omarchy-buds)** by Hector Marquez (MIT): real
   Buds4 Pro recordings. `tests/fixtures/buds4pro_rev4_link.hex` holds eleven frames from them, under this
   licence:

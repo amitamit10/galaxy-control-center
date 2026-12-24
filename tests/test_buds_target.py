@@ -494,7 +494,7 @@ class ControllerRules(unittest.TestCase):
 
     def test_service_actions_blocked_until_bound(self):
         c = self.controller()
-        c.phone_center = c.smart_home = types.SimpleNamespace(handle_action=lambda *a: False)
+        c.phone_center = c.smart_home = c.quick_share = types.SimpleNamespace(handle_action=lambda *a: False)
         c.auto = dict(installed=True, canRetry=True)
         for bound, status in ((False, "ready"), (True, "unpaired"), (True, "ambiguous")):
             c.binding, c.link.status = {"bound": bound}, status

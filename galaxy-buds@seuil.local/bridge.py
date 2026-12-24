@@ -19,6 +19,7 @@ from buds4pro import COMMANDS, EQ_NAMES, HOLD_OPTIONS, LEVELS, NOISE_NAMES
 import buds_features as features
 import buds_target
 from phone_center import PhoneCenter
+from quick_share import QuickShare
 from smartthings import SmartHome
 
 UNIT = "seuil.service"
@@ -220,6 +221,7 @@ class Controller:
         self.link = BudsLink(buds_target.adapter_name(config), self.emit, self.error)
         self.target_generation = self.link.generation
         self.phone_center = PhoneCenter(self.emit, self.error)
+        self.quick_share = QuickShare(self.emit, self.error, self.phone_center)
         # SmartThings: nothing is signed in or listed until an explicit smartRefresh.
         self.smart_home = SmartHome(self.emit)
         self.session = dbus.SessionBus()
@@ -232,6 +234,7 @@ class Controller:
         ]
         self.sub_watch = self.sub_retry = 0
         self.phone_center.start()
+        self.quick_share.start()
         self._subscribe()
         self._refresh()
         self.periodic = GLib.timeout_add_seconds(45, self._periodic)
@@ -550,6 +553,7 @@ class Controller:
                      busy=self.busy or (self.link.pending[0] if self.link.pending else ""),
                      error=self.message,
                      galaxy=self.phone_center.state,
+                     quickShare=self.quick_share.state,
                      smartHome=self.smart_home.state)
         if state != self.last:
             self.last = state
@@ -802,7 +806,7 @@ class Controller:
             return
         if self.smart_home.handle_action(name, value):
             return
-        if self.phone_center.handle_action(name, value):
+        if self.quick_share.handle_action(name, value) or self.phone_center.handle_action(name, value):
             return
         if self.busy or self.link.pending:
             return
@@ -863,6 +867,7 @@ class Controller:
             if timer:
                 GLib.source_remove(timer)
         self.link.stop()
+        self.quick_share.stop()
         self.phone_center.stop()
         self.smart_home.stop()
         self._end_subscription()

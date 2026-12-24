@@ -2,7 +2,7 @@
 // Run with: gjs -m tests/js/state_test.js. Prints "ok N" or throws.
 import {ACCENT_THEMES, DEFAULT_BUDS_MODEL, RING, SMART_STATUSES, STATUSES, STATUS_TEXT, accentTheme,
     budsBatteryAccessible, budsBatteryState, budsControlsState, budsModel, budsTargetState, clipboardSummary,
-    isDarkTheme, noiseModeMeta, paginate, parseHoldOptions, parseIndexedOptions, phoneBatteryText, phoneState,
+    isDarkTheme, noiseModeMeta, paginate, parseHoldOptions, parseIndexedOptions, phoneBatteryText, phoneState, copiedKind, fileList, fileName, shareState,
     sanitizeText, smartActionVerb, smartState, smartStatusText, webLink} from '../../galaxy-buds@seuil.local/state.js';
 
 let checks = 0;
@@ -380,5 +380,20 @@ eq(isDarkTheme('ZorinBlue-Dark', 'prefer-light'), true, 'Zorin dark suffix wins'
 eq(isDarkTheme('', 'prefer-light'), false, 'GNOME prefer-light');
 eq(isDarkTheme('', 'prefer-dark'), true, 'GNOME prefer-dark');
 eq(isDarkTheme('Adwaita', 'default'), true, 'GNOME 46 shell default is dark');
+
+// Quick Share.
+eq(shareState(null), {packet: false, phone: false, receive: false, ready: false, name: '', screenshot: '', download: '',
+    sent: ''}, 'no quick share yet');
+let q = shareState({quickShare: {packet: 1, phone: true, receive: true, ready: 'yes', name: 'a\u202eb\n', screenshot: 5,
+    download: 'x\ny.pdf', sent: 'download:3'}});
+eq([q.packet, q.phone, q.receive, q.ready, q.name, q.screenshot, q.download, q.sent],
+    [false, true, true, false, 'a b', '', 'x\ny.pdf', 'download:3'], 'quick share strict types');
+eq(shareState({quickShare: {sent: 'passwords:1'}}).sent, '', 'odd confirmation');
+eq(fileName('x\ny\u202e.pdf'), 'x y .pdf', 'file name without tricks');
+eq(fileName(`${'long '.repeat(20)}name.pdf`), 'long long long long long…ong name.pdf', 'the ending stays');
+eq([copiedKind(['text/plain', 'text/uri-list']), copiedKind(['image/png', 'text/html']), copiedKind(['text/plain']),
+    copiedKind(null)], ['files', 'image', '', ''], 'copied kinds');
+eq(fileList('# comment\r\nfile:///a%20b\r\n\r\nfile:///c\n'), ['file:///a%20b', 'file:///c'], 'uri list');
+eq(fileList('file:///a\n'.repeat(500)).length, 101, 'long lists end where the helper refuses them');
 
 print(`ok ${checks}`);

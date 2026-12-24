@@ -10,11 +10,13 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 
 import {DEFAULT_BUDS_MODEL, STATUS_TEXT, budsBatteryAccessible, budsBatteryState, budsControlsState,
-    clipboardSummary, noiseModeMeta, orderedNoise, phoneState, smartState, smartStatusText} from './state.js';
+    clipboardSummary, noiseModeMeta, orderedNoise, phoneState, shareState, smartState,
+    smartStatusText} from './state.js';
 import {Marked, enter, fadeTo, pulse, reveal, settle, showPercent} from './motion.js';
 import {BudsView} from './view.js';
 import {FindView} from './find_view.js';
 import {PhoneView} from './phone_view.js';
+import {ShareView} from './share_view.js';
 import {SmartThingsView} from './smartthings_view.js';
 import {CENTER, bolt, box, button, detail, fileIcon, followTheme, icon, label, onFocus, rescueFocus, row, selected,
     setSwitch, switchRow, usable, wrapped} from './widgets.js';
@@ -50,6 +52,8 @@ export class GalaxyCenter {
         this.find = new FindView(dir, send, action => this._external(action), page => this.go(page));
         this.phone = new PhoneView(dir, send, action => this._external(action), launch, page => this.go(page),
             () => this._ringPhone());
+        this.share = new ShareView(dir, send, (action, value) => this._external(action, value),
+            page => this.go(page));
         this.smartThings = new SmartThingsView(dir, send, action => this._external(action),
             page => this.go(page), () => Boolean(this.host?.menu?.isOpen));
         this.pages = {
@@ -57,6 +61,7 @@ export class GalaxyCenter {
             phone: this.phone.root,
             phoneSettings: this.phone.settings,
             find: this.find.root,
+            share: this.share.root,
             smartThings: this.smartThings.root,
             buds: this.buds.root,
             budsSettings: this.buds.preferences,
@@ -125,10 +130,13 @@ export class GalaxyCenter {
         this.page = page;
         if (page === 'phoneSettings')
             this.phone.settingsFrom = from === 'overview' ? from : 'phone';
+        if (page === 'share')
+            this.share.from = from === 'phone' ? from : 'overview';
         this.rest(from);
         this.buds?.collapse();
         this.find?.collapse();
         this.phone?.collapse();
+        this.share?.collapse();
         this.smartThings?.collapse();
         this._confirm(false);
         for (const [name, actor] of Object.entries(this.pages))
@@ -144,9 +152,12 @@ export class GalaxyCenter {
             ? from === 'phoneSettings' ? this.phoneSettingsButton
                 : from.startsWith('buds') ? this.budsCard
                     : from === 'find' ? this.findRow
+                    : from === 'share' ? this.quickShare
                         : from === 'smartThings' ? this.smartRow
                             : this.phoneCard
-            : page === 'phone' ? from === 'phoneSettings' ? this.phone.settingsRow : this.phone.back
+            : page === 'phone' ? from === 'phoneSettings' ? this.phone.settingsRow
+                : from === 'share' ? this.phone.share : this.phone.back
+                : page === 'share' ? this.share.back
                 : page === 'phoneSettings' ? this.phone.settingsBack
                 : page === 'find' ? this.find.back
                     : page === 'smartThings' ? (this.smartThings.hasPending()
@@ -165,6 +176,9 @@ export class GalaxyCenter {
         this._syncOverviewMotion();
         this.buds.move(this.page === 'buds');
         this.phone.move(this.page === 'phone');
+        this.share.move(this.page === 'share');
+        if (this.page === 'share')
+            this.share.look();
     }
 
     // Nothing keeps moving on a page that is not shown.
@@ -175,6 +189,7 @@ export class GalaxyCenter {
         this._syncOverviewMotion();
         this.buds.move(false);
         this.phone.move(false);
+        this.share.move(false);
         this.smartThings?.collapse();
     }
 
@@ -204,14 +219,14 @@ export class GalaxyCenter {
 
     destroy() {
         onFocus(null);
-        this.buds = this.find = this.phone = this.smartThings = this.pages = this.stack = this.scroll = null;
+        this.buds = this.find = this.phone = this.share = this.smartThings = this.pages = this.stack = this.scroll = null;
     }
 
-    _external(action) {
+    _external(action, value = null) {
         this.host.menu.close();
         this._launchedAt = GLib.get_monotonic_time();
         this._launched = action;
-        this.send(action, null);
+        this.send(action, value);
     }
 
     // Ring opens on the Samsung Find page, which asks first.
@@ -318,7 +333,7 @@ export class GalaxyCenter {
         const share = box('buds-card', true);
         this.shareDetail = detail('');
         this.quickShare = row(this.dir, share, 'Quick Share', 'quick-share', 'blue',
-            icon(this.dir, 'go-next-symbolic', 16), () => this._external('quickShare'), this.shareDetail);
+            icon(this.dir, 'go-next-symbolic', 16), () => this.go('share'), this.shareDetail);
         this.clipDetail = detail('');
         this.clip = switchRow(this.dir, share, 'Clipboard sync', 'clipboard', 'violet',
             () => this._toggleClipboard(), this.clipDetail);
@@ -445,10 +460,10 @@ export class GalaxyCenter {
     _flushPage(page) {
         if (!this._dirty?.has(page) || !this._parsed)
             return;
-        const {g, sh, controls, b, state} = this._parsed;
+        const {g, sh, share, controls, b, state} = this._parsed;
         if (page === 'overview') {
             this._dirty.delete('overview');
-            this._renderOverview(g, sh, controls, b, state);
+            this._renderOverview(g, sh, share, controls, b, state);
         } else if (page === 'phone') {
             this._dirty.delete('phone');
             this.phone.renderPhone(g, state);
@@ -458,6 +473,9 @@ export class GalaxyCenter {
         } else if (page === 'find') {
             this._dirty.delete('find');
             this.find.render(g, state);
+        } else if (page === 'share') {
+            this._dirty.delete('share');
+            this.share.render(share, state);
         } else if (page === 'smartThings') {
             this._dirty.delete('smartThings');
             this.smartThings.render(sh, state);
@@ -469,7 +487,7 @@ export class GalaxyCenter {
     }
 
     _flushAll() {
-        for (const page of ['overview', 'phone', 'phoneSettings', 'find', 'smartThings', 'buds'])
+        for (const page of ['overview', 'phone', 'phoneSettings', 'find', 'share', 'smartThings', 'buds'])
             this._flushPage(page);
     }
 
@@ -482,7 +500,7 @@ export class GalaxyCenter {
         this.galaxy = g;
         this.smartHome = sh;
         this._budsControls = controls;
-        this._parsed = {g, sh, controls, b, state};
+        this._parsed = {g, sh, share: shareState(state), controls, b, state};
         // Close the menu once on transition into browser OAuth so Shell never holds
         // an input grab, without re-closing if the user reopens to cancel.
         const wasBrowserAuth = Boolean(this._browserAuthPending);
@@ -503,7 +521,7 @@ export class GalaxyCenter {
             this._flushPage(this.page);
     }
 
-    _renderOverview(g, sh, controls, b, state) {
+    _renderOverview(g, sh, share, controls, b, state) {
         reveal(this.overviewNotice, Boolean(state.error));
         this.overviewNotice.text = state.error || '';
         const [statusText] = STATUS_TEXT[g.status];
@@ -564,8 +582,8 @@ export class GalaxyCenter {
         }
         this.noiseMarker.moveTo(this.noiseButtons.find(b => b.noiseIndex === controls.noise) ?? null);
         // Quick Share
-        this.shareDetail.text = g.packet ? 'Send files to your phone with Packet' : 'Install Packet to use Quick Share';
-        usable(this.quickShare, g.packet);
+        this.shareDetail.text = share.ready ? 'Ready to receive files' : 'Send and receive files';
+        this.quickShare.accessible_name = `Quick Share, ${this.shareDetail.text}. Open Quick Share page`;
         // Clipboard
         const on = Boolean(g.clipboardSend || g.clipboardReceive);
         const configurable = g.clipboardSend !== null || g.clipboardReceive !== null;

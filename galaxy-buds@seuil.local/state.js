@@ -208,6 +208,43 @@ export function phoneState(state) {
     };
 }
 
+// Read state.quickShare defensively.
+export function shareState(state) {
+    const s = state && typeof state.quickShare === 'object' && state.quickShare ? state.quickShare : {};
+    return {
+        packet: s.packet === true,
+        phone: s.phone === true,
+        receive: s.receive === true,
+        ready: s.ready === true,
+        name: sanitizeText(s.name, '', 24),
+        // Kept exactly for the request; shown through fileName().
+        screenshot: typeof s.screenshot === 'string' ? s.screenshot : '',
+        download: typeof s.download === 'string' ? s.download : '',
+        sent: typeof s.sent === 'string' && /^(choose|screenshot|download|copied):\d+$/.test(s.sent) ? s.sent : '',
+    };
+}
+
+// A file name to show: no control characters, the ending kept because it says what it is.
+export function fileName(name, limit = 38) {
+    const clean = sanitizeText(name, '', 255);
+    if (clean.length <= limit)
+        return clean;
+    const end = clean.slice(-12);
+    return `${clean.slice(0, limit - 13).trimEnd()}…${end}`;
+}
+
+// What the clipboard holds, from its types alone: 'files', 'image' or ''.
+export function copiedKind(types) {
+    const has = type => Array.isArray(types) && types.includes(type);
+    return has('text/uri-list') ? 'files' : has('image/png') ? 'image' : '';
+}
+
+// The addresses in a text/uri-list.
+export function fileList(text) {
+    return typeof text === 'string'
+        ? text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#')).slice(0, 101) : [];
+}
+
 export const STATUS_TEXT = {
     checking: ['Checking…', 'Looking for your phone.'],
     ready: ['Connected', ''],

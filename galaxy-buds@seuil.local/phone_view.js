@@ -136,8 +136,7 @@ export class PhoneView {
             line.add_child(b);
             return Object.assign(b, {caption, disc, title: name});
         };
-        this.share = tile('Quick Share', 'quick-share',
-            () => this.external(this.galaxy.packet ? 'quickShare' : 'phoneShare'));
+        this.share = tile('Quick Share', 'quick-share', () => this.go('share'));
         this.messages = tile('Messages', 'messages', () => this.external('phoneMessages'));
         this.gallery = tile('Gallery', 'gallery', () => this.external('phoneGallery'));
         this.files = tile('Files', 'files', () => this.external('phoneFiles'));
@@ -286,9 +285,6 @@ export class PhoneView {
         this.stats.accessible_name = [`Battery ${g.battery === null ? 'unknown' : `${g.battery} percent`}`,
             this.timeLeft.text, g.network, g.signal === null ? '' : `signal ${g.signal} of 4`].filter(Boolean).join(', ');
 
-        const zorinShare = !g.packet && g.share;
-        this.share.caption.text = this.share.accessible_name = zorinShare ? 'Send file' : 'Quick Share';
-        usable(this.share, g.packet || zorinShare);
         usable(this.messages, g.live && g.messages);
         usable(this.gallery, g.live && g.gallery && !g.galleryBusy);
         usable(this.files, g.live && g.gallery && !g.galleryBusy);

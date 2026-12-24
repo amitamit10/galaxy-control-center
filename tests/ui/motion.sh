@@ -15,7 +15,7 @@ evaljs "globalThis.astray = () => { const v = $E._view, bad = []; const art = [v
     if (a.level?.value != null && !a.text.includes(a.level.value + '%')) bad.push(a.text);
     a.get_children().forEach(walk); };
   const page = v.pages[v.page]; if (page.opacity !== 255) bad.push('page ' + page.opacity); walk(page);
-  for (const m of [v.noiseMarker, v.buds.modeMarker, v.buds.levelMarker]) if (m.mark.mapped) {
+  for (const m of [v.noiseMarker, v.buds.modeMarker, v.buds.levelMarker, v.share.marker]) if (m.mark.mapped) {
     const x = a => a.get_transformed_position()[0] + a.get_transformed_size()[0] / 2;
     if (Math.abs(x(m.mark) - x(m.target)) > 1) bad.push('marker'); }
   return bad.join(' ') || 'none'; }" > /dev/null
@@ -23,7 +23,7 @@ xdo mousemove 640 400; sleep 1
 step motion
 note moving-on-open "$B.menu.open() || $E._view.pages.overview.get_children().some(c => c.translation_y > 0) && Boolean($E._view.cardBattery.level.count)"
 sleep 1.2; note rest-overview "astray()"
-for page in phone phoneSettings buds budsSettings find smartThings overview; do
+for page in phone phoneSettings share buds budsSettings find smartThings overview; do
     evaljs "$E._view.go('$page')" > /dev/null; sleep 1; note "rest-$page" "astray()"
 done
 # Every page in one go, then again with the menu closed halfway.
@@ -75,6 +75,17 @@ note sent "$E._view.phone.link.caption.text === 'Sent'"; import -window root "$O
 sleep 2; note sent-over "$E._view.phone.link.caption.text === 'Open link'"
 hit "$E._view.phone.ringTile"
 note ring-asks "$E._view.page === 'find' && $E._view.find.ringConfirmBox.visible && $E._view.find.ringCancel.has_key_focus()"
+xdo key Escape; sleep .5
+step share
+# What was copied is looked at by type, and read only after the click.
+hit "$B"; evaljs "$E._view.go('share')" > /dev/null; sleep .8
+note nothing-copied "!$E._view.share.rows.copied.reactive"
+evaljs "(() => { const s = imports.gi.St; s.Clipboard.get_default().set_content(s.ClipboardType.CLIPBOARD, 'text/uri-list', new imports.gi.GLib.Bytes(new TextEncoder().encode(['# x', 'file:///tmp/a%20b.txt', 'file:///tmp/c.png', ''].join(String.fromCharCode(13, 10))))); })()" > /dev/null; sleep .3
+evaljs "$E._view.share.look()" > /dev/null; sleep .3
+note copied-files "$E._view.share.rows.copied.reactive && $E._view.share.rows.copied.note.text === 'Copied files'"
+evaljs "$E._view.share.rows.copied.emit('clicked', 1)" > /dev/null; sleep .8
+note copied-sent "$E._view.share.rows.copied.note.text === 'On its way to your phone'"
+hit "$E._view.share.targets[1]"; sleep .6; note rest-target "astray()"
 xdo key Escape; sleep .5
 step dirty
 # Changes arriving while the menu is closed or on another page show up as soon as it opens.

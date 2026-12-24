@@ -15,6 +15,7 @@ SmartThings are trademarks of Samsung, named here only to say what the extension
 | Everything | GNOME Shell 46. Made and tested on Zorin OS 18.2. |
 | The Buds | **Galaxy Buds4 Pro** (`SM-R640`), paired, with PipeWire. Other Buds are not supported. |
 | The phone | **Galaxy S26 Ultra**, paired in **Zorin Connect**. Other phones, GSConnect and KDE Connect are not supported yet. |
+| Quick Share | [Packet](https://flathub.org/apps/io.github.nozwock.Packet), for receiving and for other devices. Optional. |
 | SmartThings | Samsung's own command line tool, see [docs/SMARTTHINGS.md](docs/SMARTTHINGS.md). Optional. |
 
 Each part works without the others.
@@ -53,10 +54,17 @@ On the lock screen the button, menu and connection card are hidden and nothing c
 
 - Two cards: **S26 Ultra** (battery, network and signal, or why it is not available) and **Buds4 Pro** (left, right and case, or a single `Buds <n>%` fallback from `budsBattery` when only one live percentage is available, plus any reported case level). Each opens its own page.
 - **Noise controls** for the Buds, when connected and reported by the earbuds.
-- **Quick Share** opens [Packet](https://flathub.org/apps/io.github.nozwock.Packet) and closes the menu so Packet's window gets keyboard focus right away; you still choose files and recipient in Packet.
+- **Quick Share** opens its own page, see below.
 - **Clipboard sync** shows whether sharing is both ways, one direction, off, or unavailable. Turning anything off takes one click; turning it on first asks for confirmation because everything copied on the laptop, **including passwords and other sensitive text**, is sent to the phone.
 - **Samsung Find** and **SmartThings** open their dedicated pages in the menu.
 - **Phone settings** opens the phone's settings in the menu. **Sound settings** opens GNOME's sound panel.
+
+**Quick Share page**
+
+- **Send to S26 Ultra** hands files straight to the phone through Zorin Connect: nothing to pick or accept, up to 25 at a time. **Send to Nearby device** opens [Packet](https://flathub.org/apps/io.github.nozwock.Packet) with the files ready, so you only pick who gets them.
+- **Choose files**, **Latest screenshot**, **Latest download**, or **What you copied** (files or a picture). The last ones show the file's name first, and only that file is sent. Folders can't be sent.
+- **Receive files** keeps Packet running without a window, so your phone finds this laptop. You still accept every file. It is off until you turn it on, stays on after signing in again, and follows Packet's own visibility switch.
+- Without Packet, sending to the phone still works and the page offers to install it.
 
 **Samsung Find page**
 
@@ -75,7 +83,7 @@ On the lock screen the button, menu and connection card are hidden and nothing c
 **Phone page**
 
 - The battery level with a bar, how long it lasts or takes to fill (Zorin Connect's own estimate), the mobile network and the signal.
-- Eight tiles: **Quick Share** (**Send file** through Zorin Connect when Packet is not installed), **Messages**, **Gallery** (the camera folder), **Files** (all shared phone storage), **Clipboard** (sends the laptop's copied text once), **Open link** (opens the web address you copied on this laptop on the phone), **Keyboard**, and **Ring**, which goes to the Samsung Find page and asks first. Clipboard and Open link say **Sent** once Zorin Connect accepted the request; that is not a receipt from the phone. The laptop clipboard is read only when you click Open link, and only `http` and `https` addresses are sent.
+- Eight tiles: **Quick Share** (the page above), **Messages**, **Gallery** (the camera folder), **Files** (all shared phone storage), **Clipboard** (sends the laptop's copied text once), **Open link** (opens the web address you copied on this laptop on the phone), **Keyboard**, and **Ring**, which goes to the Samsung Find page and asks first. Clipboard and Open link say **Sent** once Zorin Connect accepted the request; that is not a receipt from the phone. The laptop clipboard is read only when you click Open link, and only `http` and `https` addresses are sent.
 - While the phone plays something, its title with previous, play/pause and next. This needs media control in Zorin Connect on the phone.
 - **Disconnect phone storage** while the phone's files are open on this laptop.
 - When the phone is not connected, what to do about it, with **Try again** or **Start Zorin Connect**.
@@ -154,8 +162,8 @@ This is not a Samsung product. The panel style is inspired by Samsung's own Buds
 
 ## How it fits together
 
-- `extension.js`, `center.js`, `view.js`, `phone_view.js`, `find_view.js`, `smartthings_view.js`, `state.js`, `widgets.js`, `motion.js`, and `connection.js` are the GNOME Shell 46 extension. `prefs.js`, `prefs_pictures.js` and `pictures.js` are its settings window, the only part that downloads pictures. Disabling the extension or ending the session stops the `bridge.py --shell` subprocess and releases the profile; locking the screen does not. If the controller crashes it is restarted after a growing delay, which resets once it has run for a minute.
-- `bridge.py` is the controller: audio outputs, `seuil.service`, `phone_center.py` ([PHONE.md](docs/PHONE.md)), `smartthings.py` ([SMARTTHINGS.md](docs/SMARTTHINGS.md)), `buds_target.py`, `bluetooth_link.py`, `buds4pro.py` (with `buds2.py` retained in the package), and `buds_features.py`.
+- `extension.js`, `center.js`, `view.js`, `phone_view.js`, `share_view.js`, `find_view.js`, `smartthings_view.js`, `state.js`, `widgets.js`, `motion.js`, and `connection.js` are the GNOME Shell 46 extension. `prefs.js`, `prefs_pictures.js` and `pictures.js` are its settings window, the only part that downloads pictures. Disabling the extension or ending the session stops the `bridge.py --shell` subprocess and releases the profile; locking the screen does not. If the controller crashes it is restarted after a growing delay, which resets once it has run for a minute.
+- `bridge.py` is the controller: audio outputs, `seuil.service`, `phone_center.py` ([PHONE.md](docs/PHONE.md)), `quick_share.py`, `smartthings.py` ([SMARTTHINGS.md](docs/SMARTTHINGS.md)), `buds_target.py`, `bluetooth_link.py`, `buds4pro.py` (with `buds2.py` retained in the package), and `buds_features.py`.
 - `buds_history.py` is the GTK 4 history window; `buds_popup.py` is the connection card when the controller runs without the panel.
 
 To remove the panel, turn off **Galaxy Control Center** in Extensions. Your Bluetooth pairings stay untouched.

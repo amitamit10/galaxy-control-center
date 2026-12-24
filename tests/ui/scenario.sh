@@ -33,6 +33,19 @@ for _ in $(seq 1 10); do key Tab; done; key Return; shot phone-settings
 key Tab; key Return
 key Tab; key Tab; key Tab; key Return; shot phone-ring-open
 key Tab; key Tab; key Return; shot phone-ring-picked; close
+step quick-share
+# Overview Tab stops: cards(1, 2), four noise modes(3..6), Quick Share(7).
+openm; for _ in $(seq 1 7); do key Tab; done; key Return; shot share
+# back(0), S26 Ultra(1), Nearby(2), Choose(3), screenshot(4), download(5), [nothing copied], Receive(6).
+for _ in $(seq 1 4); do key Tab; done; key Return; shot share-sent
+key Tab; key Tab; key Return; shot share-receiving
+# Nearby: Packet opens, so the menu closes.
+for _ in $(seq 1 4); do xdo key ISO_Left_Tab; sleep .2; done; key Return; shot share-nearby
+key Tab; key Return; shot share-closed
+for s in share_no_packet share_nothing share_no_phone; do
+    mock healthy; mock "$s"; openm; for _ in $(seq 1 7); do key Tab; done; key Return; shot "$s"; close
+done
+mock healthy
 step messages-closes-menu
 openm; click 1010 155; key Tab; key Tab; key Return; shot after-messages
 step async-error-notification

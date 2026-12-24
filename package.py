@@ -18,6 +18,7 @@ EXTRA = (
     "widgets.js", "motion.js", "connection.js", "bridge.py", "bluetooth_link.py", "buds2.py",
     "buds4pro.py", "buds_target.py", "buds_features.py", "buds_history.py", "buds_popup.py",
     "phone.py", "phone_service.py", "phone_center.py", "phone_media.py", "smartthings.py", "device_art.py",
+    "quick_share.py", "share_view.js",
 )
 SCHEMA_XML = "schemas/org.gnome.shell.extensions.galaxy-buds.gschema.xml"
 SCHEMA_COMPILED = "schemas/gschemas.compiled"

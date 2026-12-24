@@ -27,6 +27,11 @@ EXPECTED = {
     "clipboard-off": [["phoneClipboard", False]],
     "clipboard-on-after-confirm": [["phoneClipboard", True]],
     "phone-page": [["phoneClipboardPush", None], ["phoneClipboardSend", False], ["phoneRingVolume", "mute"]],
+    "quick-share": [["shareLook", None],
+                    ["shareLatest", {"what": "screenshot", "to": "phone",
+                                     "name": "Screenshot from 2026-12-24 18-30-12.png"}],
+                    ["shareReceive", True], ["shareChoose", {"to": "nearby"}],
+                    ["shareLook", None], ["shareLook", None], ["shareLook", None]],
     "messages-closes-menu": [["phoneMessages", None]],
     "async-error-notification": [],
     "noise-from-overview": [["noise", 2], ["noise", 3]],
@@ -56,7 +61,7 @@ EXPECTED_LOCK = {
     "lock": [],
     "unlocked": [["phoneClipboard", False]],
     "quiet": [],
-    "old-error": [["quickShare", None]],
+    "old-error": [["shareLook", None], ["quickShare", None]],
     "crash": [],
     "done": [],
 }
@@ -125,15 +130,19 @@ class UiSmoke(unittest.TestCase):
         print(f"\nmotion results: {seen}")
         for name in ("moving-on-open", "hovering", "clicked-away", "mode",
                      "closed-flushed", "hidden-buds-flushed", "hidden-phone-flushed", "dancing", "still-dancing",
-                     "sent", "sent-over", "ring-asks", "alert-level"):
+                     "sent", "sent-over", "ring-asks", "alert-level",
+                     "nothing-copied", "copied-files", "copied-sent"):
             self.assertEqual(seen.pop(name), "true", name)
         for name in ("still-when-closed", "no-hover", "no-panel-fade"):
             self.assertEqual(seen.pop(name), "false", name)
-        self.assertEqual(len(seen), 19)
+        self.assertEqual(len(seen), 21)
         self.assertEqual({k: v for k, v in seen.items() if v != '"none"'}, {})
-        self.assertEqual(events, {"motion": [], "mode": [["noise", 2]],
+        self.assertEqual(events, {"motion": [["shareLook", None]], "mode": [["noise", 2]],
                                   "alerts": [["lowAlertPreset", "early"]], "level": [], "ring": [["phoneRing", None]],
                                   "phone": [["phoneMediaToggle", None], ["phoneLink", "https://example.com/a?b=c"]],
+                                  "share": [["shareLook", None], ["shareLook", None],
+                                            ["sharePaths", {"uris": ["file:///tmp/a%20b.txt", "file:///tmp/c.png"],
+                                                            "to": "phone"}]],
                                   "dirty": [], "off": [["noise", 0]], "done": []})
 
     def test_lock_screen_and_restarts(self):
@@ -166,7 +175,8 @@ class UiSmoke(unittest.TestCase):
         self.assertEqual(events, EXPECTED)
         shots = {path.stem: path for path in root.glob("*/*.png")}
         for name in ("overview", "clipboard-confirm", "phone", "phone-sent", "phone-link-tip",
-                     "phone-ring-confirm", "phone-settings", "phone-ring-open", "phone-music", "phone-searching", "buds", "buds-settings",
+                     "phone-ring-confirm", "phone-settings", "share", "share-sent", "share-receiving", "share-nearby",
+                     "share_no_packet", "share_nothing", "phone-ring-open", "phone-music", "phone-searching", "buds", "buds-settings",
                      "buds-settings-hold-picked", "buds-settings-hold-off",
                      "buds-unpaired", "overview-buds-unpaired", "popup-connected",
                      "overview-adaptive", "overview-battery", "overview-offline", "phone-offline",

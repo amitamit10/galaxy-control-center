@@ -83,6 +83,8 @@ Phone actions are handled independently of Buds `busy` or `link.pending` states,
 - `phoneClipboardPush`, `phoneShare`, `phoneUnmount` (`null`): send the clipboard once, open Zorin Connect's file picker, disconnect the storage.
 - `phoneLink` (one `http` or `https` address, at most 2048 characters): opens it on the phone (`shareUri`). Anything else is refused.
 - `phoneFiles` (`null`): opens the top of the shared storage, like `phoneGallery` does for the camera folder.
+- `shareChoose` (`{to}`), `shareLatest` (`{to, what, name}`), `sharePaths` (`{to, uris}`), with `to` = `"phone"` (Zorin Connect's `shareFile`) or `"nearby"` (Packet). `shareLatest` sends only the file whose name was shown. Packet's sandbox sees only Downloads, so every file is granted to it through the document portal, read only and until you sign out (`quick_share.py`).
+- `shareReceive` (strict `bool`), `shareLook`, `shareFolder`, `shareInstall` (`null`). State: `quickShare` = `{packet, phone, receive, ready, name, screenshot, download, sent}`.
 - `phoneReconnect` (`null`): looks for the paired phone again, or starts Zorin Connect. Only while the phone is offline or Zorin Connect is not running.
 - `phoneMediaToggle`, `phoneMediaNext`, `phoneMediaPrevious` (`null`): sent to the player shown in `media`, if it offers the command.
 - `findWeb` (`null`): opens the fixed official Samsung Find site (`https://smartthingsfind.samsung.com/`) via `Gio.AppInfo.launch_default_for_uri_async` regardless of phone state.

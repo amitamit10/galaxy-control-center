@@ -71,7 +71,7 @@ class Static(unittest.TestCase):
     def test_render_never_sends(self):
         # Settings and commands are sent only from click/dismissal handlers, never while drawing state.
         for path in (SOURCE / "center.js", SOURCE / "view.js", SOURCE / "find_view.js",
-                     SOURCE / "smartthings_view.js", SOURCE / "phone_view.js"):
+                     SOURCE / "smartthings_view.js", SOURCE / "phone_view.js", SOURCE / "share_view.js"):
             text = path.read_text()
             for match in re.finditer(r"\n    (render\w*|_render\w*|_rebuild\w*|collapse)\([^)]*\) \{\n(.*?)\n    \}\n",
                                      text, re.S):
@@ -81,13 +81,17 @@ class Static(unittest.TestCase):
 
     def test_launches_close_the_menu_and_use_fixed_commands(self):
         center = (SOURCE / "center.js").read_text()
-        self.assertIn("this._external('quickShare')", center)
         phone = (SOURCE / "phone_view.js").read_text()
         for action in ("phoneMessages", "phoneGallery", "phoneFiles", "phoneKeyboard"):
             self.assertIn(f"this.external('{action}')", phone)
-        self.assertIn("this.external(this.galaxy.packet ? 'quickShare' : 'phoneShare')", phone)
+        share = (SOURCE / "share_view.js").read_text()
+        for action in ("quickShare", "shareInstall", "shareFolder"):
+            self.assertIn(f"this.external('{action}')", share)
         # The laptop clipboard is read in one place, after a click on Open link.
-        self.assertEqual(sum(p.read_text().count("St.Clipboard.get_default()") for p in JS), 1)
+        self.assertEqual(sum(p.read_text().count("St.Clipboard.get_default().get_text(") for p in JS), 1)
+        # Copied files are read in one place too, after a click; before it only their type is known.
+        self.assertEqual(sum(p.read_text().count(".get_content(") for p in JS), 1)
+        self.assertEqual(share.count("this._sendCopied()"), 1)
         self.assertEqual(phone.count("this._openLink()"), 1)
         # Ringing always goes through the question on the Find page.
         self.assertNotIn("phoneRing'", phone + center)

@@ -34,7 +34,7 @@ note quiet-on "$(quiet)"; import -window root "$OUT/quiet.png"
 gsettings set org.gnome.desktop.notifications show-banners true; xdo key Escape; sleep .4
 step old-error
 # A SmartThings problem from earlier says nothing about the app just launched.
-mock healthy smart_old_error; hit "$B"; hit "$E._view.quickShare"; sleep .6; mock clipoff
+mock healthy smart_old_error; hit "$B"; evaljs "$E._view.go('share')" > /dev/null; sleep .4; hit "$E._view.share.app"; sleep .6; mock clipoff
 note old-error-notified "$(evaljs "Main.messageTray.getSources().some(s => s.notifications.some(n => /Old SmartThings/.test(n.title + ' ' + n.body)))")"
 step crash
 # A controller that reports once and then dies must be retried less and less often:

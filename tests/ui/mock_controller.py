@@ -17,6 +17,8 @@ HEALTHY = dict(status="ready", battery=82, charging=True, network="LTE", signal=
                link=True, sent="", media=None)
 MUSIC = dict(title="Midnight Train to the North Sea (Extended Mix)", artist="Example Band", playing=True,
              toggle=True, next=True, previous=True)
+SHARE = dict(packet=True, phone=True, receive=False, ready=False, name="zorin-laptop",
+             screenshot="Screenshot from 2026-12-24 18-30-12.png", download="Quarterly report.pdf", sent="")
 SMART_DEVICES = [
     dict(key="smartDevKey000001", label="Hall light", switchable=True),
     dict(key="smartDevKey000002", label="Desk lamp", switchable=True),
@@ -86,7 +88,7 @@ BUDS4_READY = dict(
     showPopup=True,
 )
 
-state = dict(BUDS4_READY, galaxy=dict(HEALTHY), smartHome=dict(SMART_SIGNED_OUT))
+state = dict(BUDS4_READY, galaxy=dict(HEALTHY), smartHome=dict(SMART_SIGNED_OUT), quickShare=dict(SHARE))
 home = Path.home()
 PHONE = {"phoneClipboardSend": "clipboardSend", "phoneClipboardReceive": "clipboardReceive",
          "phoneCallPause": "callPause", "phoneRingVolume": "ringVolume",
@@ -127,6 +129,12 @@ def change(action, value, menu=True):
         g["reconnecting"] = True
     elif action == "phoneMediaToggle" and g.get("media"):
         g["media"] = dict(g["media"], playing=not g["media"]["playing"])
+    elif action == "shareReceive":
+        state["quickShare"].update(receive=value, ready=value)
+    elif action in ("shareLatest", "sharePaths"):
+        sends += 1
+        what = value.get("what", "copied")
+        state["quickShare"]["sent"] = f"{what}:{sends}"
     elif action == "phoneUnmount":
         g["galleryMounted"] = False
     elif action == "smartPin" and isinstance(value, dict):
@@ -190,7 +198,11 @@ def set_smart(status, **kw):
 
 
 SCENES = {
-    "healthy": lambda: state.update(galaxy=dict(HEALTHY), error=""),
+    "healthy": lambda: state.update(galaxy=dict(HEALTHY), quickShare=dict(SHARE), error=""),
+    "share_no_packet": lambda: state["quickShare"].update(packet=False),
+    "share_nothing": lambda: state["quickShare"].update(packet=False, phone=False),
+    "share_no_phone": lambda: state["quickShare"].update(phone=False),
+    "share_empty": lambda: state["quickShare"].update(screenshot="", download=""),
     # Battery only: Zorin reports battery but no network or signal.
     "battery": lambda: state.update(galaxy=dict(HEALTHY, battery=47, charging=False, batteryTime=20400, network="",
                                                  signal=None)),

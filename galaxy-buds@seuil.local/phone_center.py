@@ -521,6 +521,27 @@ class PhoneCenter:
             self._gallery.abort_if_stale()
         self._refresh_and_emit()
 
+    @property
+    def can_send_files(self) -> bool:
+        """The selected phone takes a file straight away, without a window on this laptop."""
+        device = self._client.selection.device if self._client is not None else None
+        return bool(self.state["share"] and device and device.action_enabled("shareFile"))
+
+    def send_files(self, paths: list[str], done: Callable[[bool], None]) -> None:
+        """Hands each file to Zorin Connect, which shows its own progress and result."""
+        if self._client is None or not self.can_send_files or not paths:
+            done(False)
+            return
+        answers: list[bool] = []
+
+        def answered(ok: bool, _msg: str) -> None:
+            answers.append(ok)
+            if len(answers) == len(paths):
+                done(all(answers))
+
+        for path in paths:
+            self._client.activate_device_action("shareFile", GLib.Variant("(sb)", (path, False)), answered)
+
     def _sent_to_phone(self, what: str) -> None:
         """Tell the panel that `what` went out; the number makes every send a change."""
         if what and not self._closed:
